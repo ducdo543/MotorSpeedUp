@@ -7,9 +7,9 @@ public class AIMotorMovement : MonoBehaviour, IMotorMovement
 
     [Header("Specific Fields")]
     private float newVerticalInput;
-    private float newHorizontalInput;
+    private float newHorizontalInput = 1f;
 
-    private InputHandleMovement inputHandleMovement;
+    [SerializeField] private float haftHorizontalRange = 2f;
 
 
     [Header("Base Fields")]
@@ -24,7 +24,8 @@ public class AIMotorMovement : MonoBehaviour, IMotorMovement
     public void WorkingWithInput()
     {
         newVerticalInput = 1f;
-        newHorizontalInput = 0f;
+
+        BaseMoveOnSpline.AutomaticHorizontalForAI(ref newHorizontalInput, haftHorizontalRange);
 
         if (!IsGrounded())
         {

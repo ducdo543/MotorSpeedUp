@@ -281,5 +281,61 @@ public class BaseMoveOnSpline
         rb.velocity = Vector3.zero;
     }
 
+    // this method makes sure the AI vehicle will move within a limited horizontal range
+    public void AutomaticHorizontalForAI(ref float horizontalInput, float haftHorizontalRange)
+    {
+        if (horizontalInput == 0)
+        {
+            return;
+        }
 
+        float signedDistance = CalculateDistanceToTrackDirectionPlane();
+        if (-haftHorizontalRange < signedDistance && signedDistance < haftHorizontalRange)
+        {
+            return;
+        }
+
+        bool isVehicleOnRightSide = IsVehicleOnRightSide();
+        if (isVehicleOnRightSide && horizontalInput > 0)
+        {
+            horizontalInput = -horizontalInput; // reverse the input to move left
+        }
+        else if (!isVehicleOnRightSide && horizontalInput < 0)
+        {
+            horizontalInput = -horizontalInput; // reverse the input to move right
+        }
+    }
+
+    // check whether the vehicle is on the left or right side of the track direction,
+    // if the vehicle is on the left side, return false, if on the right side, return true
+    private bool IsVehicleOnRightSide()
+    {
+        float signedDistance = CalculateDistanceToTrackDirectionPlane();
+        if (signedDistance > 0)
+        {
+            return true; // vehicle is on the right side
+        }
+        else
+        {
+            return false; // vehicle is on the left side
+        }
+    }
+
+    // calculate the distance from the vehicle to the plane formed by the trackDirection and Vector3.up
+    private float CalculateDistanceToTrackDirectionPlane()
+    {
+        float signedDistance = 0f;
+        TrackPoint trackPointAhead = mapController.TrackPoints[trackPointBehind.index + 1];
+        Vector3 direction = trackPointAhead.position - trackPointBehind.position;
+
+        // create a plane that contains the track direction and is perpendicular to the up vector
+        // we get its normal
+        Vector3 normal = Vector3.Cross(Vector3.up, direction).normalized;
+
+        // offset between the vehicle position and the track point behind
+        Vector3 offset = transform.position - trackPointBehind.position;
+
+        signedDistance = Vector3.Dot(offset, normal);
+        return signedDistance;
+    }
 }
