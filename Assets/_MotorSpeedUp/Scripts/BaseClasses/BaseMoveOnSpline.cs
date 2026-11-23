@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 
 [System.Serializable]
@@ -11,18 +12,21 @@ public class BaseMoveOnSpline
 
 
     [Header("Movement")]
-    [SerializeField] private float moveSpeed = 5f;
+    [SerializeField] private float moveSpeed = 50f;
     public float MoveSpeed => moveSpeed;
 
     [Tooltip("When enabled, acceleration and deceleration are ignored. The object instantly reaches the target speed.")]
     [SerializeField] private bool acchieveTargetSpeedInstantly = false;
 
-    [SerializeField] private float acceleration = 10f;
-    [SerializeField] private float decelerationForward = 10f;
-    [SerializeField] private float decelerationRight = 10f;
+    [SerializeField] private float accelerationForward = 30f;
+    [SerializeField] private float normalAccelerationRight = 30f;
+    private float accelerationRight;
+    [SerializeField] private float decelerationForward = 30f;
+    [SerializeField] private float decelerationRight = 250f;
     private float decelerationOnSky = 10f;
 
-
+    // only for debugging
+    private Vector3 targetPointBackward;
     [Header("TrackPoint")]
 
 
@@ -117,15 +121,20 @@ public class BaseMoveOnSpline
                     break;
                 }
                 trackPointBehind = trackPoint; // update trackPointBehind
-                Debug.Log($"trackPointBehind index: {trackPointBehind.index}");
+                //Debug.Log($"trackPointBehind index: {trackPointBehind.index}");
             }
         }
         if (trackPointBehind.index > furthestTrackPoint.index && isGrounded)
         {
             furthestTrackPoint = trackPointBehind;
-            Debug.Log($"furthestTrackPoint index: {furthestTrackPoint.index}");
+            //Debug.Log($"furthestTrackPoint index: {furthestTrackPoint.index}");
         }
         return;
+    }
+
+    public TrackPoint GetTrackPointBehind()
+    {
+        return trackPointBehind;
     }
 
     public void CalculateInterpolatedPosition(bool isGrounded = true)
@@ -224,7 +233,7 @@ public class BaseMoveOnSpline
             }
             else
             {
-                forceWithoutRight = speedErrorWithoutRight * acceleration;
+                forceWithoutRight = speedErrorWithoutRight * accelerationForward;
                 // when accelerate the object, we don't add up force to avoid conflict with wheel collider's suspension, to avoid jitter while moving fast
                 forceWithoutRight = Vector3.ProjectOnPlane(forceWithoutRight, interpolatedRotation * Vector3.up);
             }
@@ -236,7 +245,7 @@ public class BaseMoveOnSpline
         }
         else
         {
-            forceRight = speedErrorRight * acceleration;
+            forceRight = speedErrorRight * accelerationRight;
         }
 
 
@@ -253,14 +262,15 @@ public class BaseMoveOnSpline
         {
             // if acceleration or deceleration surpasses rb.mass / Time.fixedDeltaTime, the player will surpass the target speed in one frame
             // that's not what we want (and this can also cause jitter issue), we will need to reduce acceleration or deceleration
-            if (acceleration > rb.mass / Time.fixedDeltaTime || decelerationForward > rb.mass / Time.fixedDeltaTime || decelerationRight > rb.mass / Time.fixedDeltaTime)
+            if (accelerationForward > rb.mass / Time.fixedDeltaTime || accelerationRight > rb.mass / Time.fixedDeltaTime || decelerationForward > rb.mass / Time.fixedDeltaTime || decelerationRight > rb.mass / Time.fixedDeltaTime)
             {
                 Debug.LogWarning("Acceleration or deceleration is too high, it may cause jitter issue");
             }
         }
         else
         {
-            acceleration = rb.mass / Time.fixedDeltaTime;
+            accelerationForward = rb.mass / Time.fixedDeltaTime;
+            accelerationRight = rb.mass / Time.fixedDeltaTime;
             decelerationForward = rb.mass / Time.fixedDeltaTime;
             decelerationRight = rb.mass / Time.fixedDeltaTime;
         }
@@ -282,8 +292,11 @@ public class BaseMoveOnSpline
     }
 
     // this method makes sure the AI vehicle will move within a limited horizontal range
-    public void AutomaticHorizontalForAI(ref float horizontalInput, float haftHorizontalRange)
+    public void ReverseSignedHorizontalForAI(ref float horizontalInput, float haftHorizontalRange)
     {
+        // set accelerationRight to normal
+        accelerationRight = normalAccelerationRight;
+
         if (horizontalInput == 0)
         {
             return;
@@ -328,7 +341,7 @@ public class BaseMoveOnSpline
         TrackPoint trackPointAhead = mapController.TrackPoints[trackPointBehind.index + 1];
         Vector3 direction = trackPointAhead.position - trackPointBehind.position;
 
-        // create a plane that contains the track direction and is perpendicular to the up vector
+        // create a plane that contains the track direction and the up vector,
         // we get its normal
         Vector3 normal = Vector3.Cross(Vector3.up, direction).normalized;
 
@@ -337,5 +350,56 @@ public class BaseMoveOnSpline
 
         signedDistance = Vector3.Dot(offset, normal);
         return signedDistance;
+    }
+
+    // a method to calculate horizontalInput (relatively, not exactly) in each frame to move to a target point
+    public float CalculateHorizontalInputToTargetPoint(Vector3 targetPoint)
+    {
+        Vector3 currentVelocityForward = Vector3.Dot(rb.velocity, interpolatedRotation * Vector3.forward) * (interpolatedRotation * Vector3.forward);
+
+        targetPointBackward = targetPoint;
+
+        Vector3 directToTarget = targetPointBackward - transform.position;
+        // project the directToTarget onto the plane that has normal is interpolatedRotation * Vector3.up
+        Vector3 directToTargetOnPlane = Vector3.ProjectOnPlane(directToTarget, interpolatedRotation * Vector3.up);
+
+
+        // calculate demandedCurrentVelocityRight based on the directToTargetOnPlane and currentVelocityForward,
+        // so that when we plus currentVelocityForward and demandedCurrentVelocityRight, we will get a velocity that points to the targetPoint
+        Vector3 forwardAxis = (interpolatedRotation * Vector3.forward).normalized;
+        Vector3 directAxis = directToTargetOnPlane.normalized;
+        // make sure this Dot product is higher than 0, otherwise the target point is behind the vehicle, just log and return 0
+        float dot = Vector3.Dot(directAxis, forwardAxis);
+        if (dot < 0)
+        {
+            Debug.Log("Target point is behind the vehicle, horizontalInput may not be accurate");
+            return 0f;
+        }
+            // project directAxis onto forwardAxis
+        Vector3 directNormalizedOnForward = Vector3.Dot(directAxis, forwardAxis) * forwardAxis;
+            // now, applying minus-Vector formula to get the rightValue
+        Vector3 rightValue = directAxis - directNormalizedOnForward;
+        // in order to add magnitude, we will multiply it with the zoom ratio of currentVelocityForward and directNormalizedOnForward
+        Vector3 demandedCurrentVelocityRight = rightValue * currentVelocityForward.magnitude / directNormalizedOnForward.magnitude;
+        // this demandedCurrentVelocityRight is the right velocity we need to have at the current moment so that the total velocity right and forward can point to the targetPoint,
+        // but the below will consider it as the right velocity after the current frame one frame,
+        // we will not assign the demandedCurrentVelocityRight to the real currentVelocityRight (we don't want to assign the velocity, cause we have already used Force to move the Vehicle),
+        // instead, we can consider it as the targetVelocityRight, cause BaseMoveOnSpline.Move() method's force will gradually push the vehicle to that targetVelocityRight, even though this way is not exactly as the real result of physics, but we can accept, cause it's only different for one frame 
+        
+        // now calculate and return the horizontalInput based on targetVelocityRight
+        Vector3 targetVelocityRight = demandedCurrentVelocityRight;
+        float horizontalInput = Vector3.Dot(targetVelocityRight, interpolatedRotation * Vector3.right) / moveSpeed; // use dot to retain the sign of the vector
+
+        // another problem, accelerationRight now should be max so that it can achieve the max right speed immediately
+        accelerationRight = rb.mass / Time.fixedDeltaTime;
+
+        return horizontalInput;
+        
+
+    }
+
+    public void SetAccelerationToNormal()
+    {
+        accelerationRight = normalAccelerationRight;
     }
 }

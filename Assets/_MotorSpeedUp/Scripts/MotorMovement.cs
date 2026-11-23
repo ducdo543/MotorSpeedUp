@@ -24,6 +24,9 @@ public class MotorMovement : MonoBehaviour, IMotorMovement
 
     public void WorkingWithInput()
     {
+        // Set accelerationRight
+        BaseMoveOnSpline.SetAccelerationToNormal();
+
         inputHandleMovement = GetComponent<InputHandleMovement>();
 
         newVerticalInput = inputHandleMovement.VerticalInput;

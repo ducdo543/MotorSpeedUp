@@ -67,13 +67,13 @@ public class RaceInitializer : MonoBehaviour
 
     private void RegisterForCameraTarget()
     {
-        if (motorGameplay != null)
+        if (aiMotorGameplay != null)
         {
-            cameraTargetController.RegisterVehicle(motorGameplay.transform);
+            cameraTargetController.RegisterVehicle(aiMotorGameplay.transform);
         }
         else
         {
-            Debug.LogError("motorGameplay is not instantiated, cannot register vehicle.");
+            Debug.LogError("aiMotorGameplay is not instantiated, cannot register vehicle.");
         }
     }    
 

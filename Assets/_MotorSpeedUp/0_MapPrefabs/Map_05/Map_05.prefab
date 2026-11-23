@@ -214,7 +214,7 @@ Transform:
   - {fileID: 8190052130507305332}
   - {fileID: 390355512673146295}
   - {fileID: 1361990499621465824}
-  - {fileID: 7658794536382413249}
+  - {fileID: 1840600323626988855}
   - {fileID: 6166022439149017341}
   - {fileID: 3073852040820495410}
   - {fileID: 7259901212211013368}
@@ -3520,7 +3520,7 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: c5abad948ae56b44caeaced7d1b6da33, type: 3}
---- !u!4 &7658794536382413249 stripped
+--- !u!4 &1840600323626988855 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8341406702599916791, guid: c5abad948ae56b44caeaced7d1b6da33,
     type: 3}

@@ -119,7 +119,7 @@ public class VehicleRevive : MonoBehaviour
         // Reset the vehicle's movement state
         TrackPoint trackPointOfRespawn = currentRespawnPoint.GetComponent<TrackPointFollower>().TrackPoint;
         vehicleMovement.ResetVehicleFields(trackPointOfRespawn);
-        Debug.Log($"{trackPointOfRespawn.index}");
+        //Debug.Log($"{trackPointOfRespawn.index}");
 
         // Invoke the event
         OnAfterRevive?.Invoke(quaternion);

@@ -7,10 +7,18 @@ public class AIMotorMovement : MonoBehaviour, IMotorMovement
 
     [Header("Specific Fields")]
     private float newVerticalInput;
-    private float newHorizontalInput = 1f;
+    private float maxHorizontalInput = 0.4f;
+    private float normalHorizontalInput = 1f;
+    private float newHorizontalInput;
 
     [SerializeField] private float haftHorizontalRange = 2f;
 
+    private bool isMoveNormal = true;
+    private bool isMoveToTarget = false;
+    private bool wasMoveToTarget = true;
+
+    // for testing
+    private Vector3 targetPoint = new Vector3(-8.56063652f, -2.40973282f, 48.5508347f);
 
     [Header("Base Fields")]
     [SerializeField] private MotorMovementBase motorMovementBase;
@@ -23,15 +31,44 @@ public class AIMotorMovement : MonoBehaviour, IMotorMovement
 
     public void WorkingWithInput()
     {
-        newVerticalInput = 1f;
-
-        BaseMoveOnSpline.AutomaticHorizontalForAI(ref newHorizontalInput, haftHorizontalRange);
-
         if (!IsGrounded())
         {
             newVerticalInput = 0;
         }
+        else
+        {
+            newVerticalInput = 1f;
+        }
 
+        TrackPoint trackPointBehind = BaseMoveOnSpline.GetTrackPointBehind();
+        if (trackPointBehind.index < 6)
+        {
+            isMoveNormal = false;
+            isMoveToTarget = true;
+        }
+        else
+        {
+            isMoveNormal = true;
+            isMoveToTarget = false;
+        }
+
+        if (isMoveNormal)
+        {
+            if (wasMoveToTarget)
+            {
+                newHorizontalInput = normalHorizontalInput;
+                wasMoveToTarget = false;
+            }
+            BaseMoveOnSpline.ReverseSignedHorizontalForAI(ref newHorizontalInput, haftHorizontalRange);
+        }
+        else if (isMoveToTarget)
+        {
+            newHorizontalInput = BaseMoveOnSpline.CalculateHorizontalInputToTargetPoint(targetPoint);
+            wasMoveToTarget = true;
+        }
+
+        newHorizontalInput = Mathf.Clamp(newHorizontalInput, -maxHorizontalInput, maxHorizontalInput) * 2f;
+        Debug.Log($"AIHorizontalInput = {newHorizontalInput}");
         motorMovementBase.SetInput(newVerticalInput, newHorizontalInput);
     }
 
@@ -109,5 +146,11 @@ public class AIMotorMovement : MonoBehaviour, IMotorMovement
         Gizmos.matrix = Matrix4x4.identity;
         Gizmos.color = Color.red;
         Gizmos.DrawLine(start, end);
+    }
+
+    private void OnDrawGizmos()
+    {
+        Gizmos.color = Color.red;
+        Gizmos.DrawSphere(targetPoint + Vector3.up * 0.5f, 3f);
     }
 }
