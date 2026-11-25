@@ -7,7 +7,7 @@ public class AIMotorMovement : MonoBehaviour, IMotorMovement
 
     [Header("Specific Fields")]
     private float newVerticalInput;
-    private float maxHorizontalInput = 0.4f;
+    private float maxHorizontalInput = 0.7f;
     private float normalHorizontalInput = 1f;
     private float newHorizontalInput;
 

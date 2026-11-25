@@ -123,7 +123,8 @@ MonoBehaviour:
     baseMoveOnSpline:
       moveSpeed: 50
       acchieveTargetSpeedInstantly: 0
-      acceleration: 30
+      accelerationForward: 30
+      normalAccelerationRight: 30
       decelerationForward: 30
       decelerationRight: 250
       groundLayer:

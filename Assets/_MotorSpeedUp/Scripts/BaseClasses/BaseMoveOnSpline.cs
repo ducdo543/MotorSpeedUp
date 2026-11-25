@@ -18,9 +18,11 @@ public class BaseMoveOnSpline
     [Tooltip("When enabled, acceleration and deceleration are ignored. The object instantly reaches the target speed.")]
     [SerializeField] private bool acchieveTargetSpeedInstantly = false;
 
+    // note that, we don't want each motor has its own acceleration or deceleration,
+    // cause that can affect the force that we add on them,
+    // if one motor has the force (accel or decel) is too large, other motors can't push them
     [SerializeField] private float accelerationForward = 30f;
-    [SerializeField] private float normalAccelerationRight = 30f;
-    private float accelerationRight;
+    [SerializeField] private float accelerationRight = 30f;
     [SerializeField] private float decelerationForward = 30f;
     [SerializeField] private float decelerationRight = 250f;
     private float decelerationOnSky = 10f;
@@ -246,6 +248,7 @@ public class BaseMoveOnSpline
         else
         {
             forceRight = speedErrorRight * accelerationRight;
+            Debug.Log($"forceRight = {forceRight}");
         }
 
 
@@ -265,6 +268,12 @@ public class BaseMoveOnSpline
             if (accelerationForward > rb.mass / Time.fixedDeltaTime || accelerationRight > rb.mass / Time.fixedDeltaTime || decelerationForward > rb.mass / Time.fixedDeltaTime || decelerationRight > rb.mass / Time.fixedDeltaTime)
             {
                 Debug.LogWarning("Acceleration or deceleration is too high, it may cause jitter issue");
+            }
+
+            // if acceleration or deceleration == 0, Debug.Log
+            if (accelerationForward == 0 || accelerationRight == 0 || decelerationForward == 0 || decelerationRight == 0)
+            {
+                Debug.Log($"haven't set accerleration or deceleration");
             }
         }
         else
@@ -294,9 +303,6 @@ public class BaseMoveOnSpline
     // this method makes sure the AI vehicle will move within a limited horizontal range
     public void ReverseSignedHorizontalForAI(ref float horizontalInput, float haftHorizontalRange)
     {
-        // set accelerationRight to normal
-        accelerationRight = normalAccelerationRight;
-
         if (horizontalInput == 0)
         {
             return;
@@ -378,7 +384,7 @@ public class BaseMoveOnSpline
             // project directAxis onto forwardAxis
         Vector3 directNormalizedOnForward = Vector3.Dot(directAxis, forwardAxis) * forwardAxis;
             // now, applying minus-Vector formula to get the rightValue
-        Vector3 rightValue = directAxis - directNormalizedOnForward;
+        Vector3 rightValue = directAxis - directNormalizedOnForward; // or we can project directAxis onto interpolatedRotation Right
         // in order to add magnitude, we will multiply it with the zoom ratio of currentVelocityForward and directNormalizedOnForward
         Vector3 demandedCurrentVelocityRight = rightValue * currentVelocityForward.magnitude / directNormalizedOnForward.magnitude;
         // this demandedCurrentVelocityRight is the right velocity we need to have at the current moment so that the total velocity right and forward can point to the targetPoint,
@@ -389,17 +395,14 @@ public class BaseMoveOnSpline
         // now calculate and return the horizontalInput based on targetVelocityRight
         Vector3 targetVelocityRight = demandedCurrentVelocityRight;
         float horizontalInput = Vector3.Dot(targetVelocityRight, interpolatedRotation * Vector3.right) / moveSpeed; // use dot to retain the sign of the vector
-
-        // another problem, accelerationRight now should be max so that it can achieve the max right speed immediately
-        accelerationRight = rb.mass / Time.fixedDeltaTime;
+        
+        //when playing with the above horizontalInput, i realize that
+        // with current horizontalInput, acceleration is not a max value so it can't reach even approximate demandedCurrentVelocityRight
+        // to solve this problem, i try to add an multiplier for it like below, it still goes to the target point
+        horizontalInput *= 2;
 
         return horizontalInput;
         
 
-    }
-
-    public void SetAccelerationToNormal()
-    {
-        accelerationRight = normalAccelerationRight;
     }
 }
