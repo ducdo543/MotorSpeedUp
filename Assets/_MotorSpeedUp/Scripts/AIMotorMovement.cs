@@ -13,9 +13,8 @@ public class AIMotorMovement : MonoBehaviour, IMotorMovement
 
     [SerializeField] private float haftHorizontalRange = 2f;
 
-    private bool isMoveNormal = true;
-    private bool isMoveToTarget = false;
-    private bool wasMoveToTarget = true;
+    private MoveState currentState;
+    private MoveState previousState;
 
     // for testing
     private Vector3 targetPoint = new Vector3(-8.56063652f, -2.40973282f, 48.5508347f);
@@ -40,35 +39,38 @@ public class AIMotorMovement : MonoBehaviour, IMotorMovement
             newVerticalInput = 1f;
         }
 
+
         TrackPoint trackPointBehind = BaseMoveOnSpline.GetTrackPointBehind();
         if (trackPointBehind.index < 6)
         {
-            isMoveNormal = false;
-            isMoveToTarget = true;
+            currentState = MoveState.MoveToTarget;
         }
         else
         {
-            isMoveNormal = true;
-            isMoveToTarget = false;
+            currentState = MoveState.Normal;
         }
 
-        if (isMoveNormal)
+        if (currentState == MoveState.Normal)
         {
-            if (wasMoveToTarget)
+            if (previousState == MoveState.MoveToTarget)
             {
                 newHorizontalInput = normalHorizontalInput;
-                wasMoveToTarget = false;
             }
+        }
+
+        previousState = currentState;
+
+        if (currentState == MoveState.Normal)
+        {
             BaseMoveOnSpline.ReverseSignedHorizontalForAI(ref newHorizontalInput, haftHorizontalRange);
         }
-        else if (isMoveToTarget)
+        else if (currentState == MoveState.MoveToTarget)
         {
             newHorizontalInput = BaseMoveOnSpline.CalculateHorizontalInputToTargetPoint(targetPoint);
-            wasMoveToTarget = true;
         }
 
         newHorizontalInput = Mathf.Clamp(newHorizontalInput, -maxHorizontalInput, maxHorizontalInput) * 2f;
-        Debug.Log($"AIHorizontalInput = {newHorizontalInput}");
+        //Debug.Log($"AIHorizontalInput = {newHorizontalInput}");
         motorMovementBase.SetInput(newVerticalInput, newHorizontalInput);
     }
 
@@ -153,4 +155,11 @@ public class AIMotorMovement : MonoBehaviour, IMotorMovement
         Gizmos.color = Color.red;
         Gizmos.DrawSphere(targetPoint + Vector3.up * 0.5f, 3f);
     }
+
+    // creating enum for movement state
+    private enum MoveState
+    {
+        Normal,
+        MoveToTarget
+    }    
 }

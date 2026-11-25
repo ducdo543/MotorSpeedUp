@@ -248,7 +248,7 @@ public class BaseMoveOnSpline
         else
         {
             forceRight = speedErrorRight * accelerationRight;
-            Debug.Log($"forceRight = {forceRight}");
+            //Debug.Log($"forceRight = {forceRight}");
         }
 
 
