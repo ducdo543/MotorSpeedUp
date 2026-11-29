@@ -365,6 +365,8 @@ namespace Map
             Transform hazardsContainer = new GameObject("Hazards").transform;
             hazardsContainer.SetParent(mapParent.transform);
 
+            HazardHolder hazardHolder = hazardsContainer.AddComponent<HazardHolder>();
+
             
             List<int> availableIndexesRemain = new List<int>();
             for (int i = 0; i < mapParentTrackPoints.Count - numberOfTrackPointsBehindGoalGate; i++)
@@ -402,6 +404,7 @@ namespace Map
                             if (availableIndexesRemain.Count == 0)
                             {
                                 Debug.LogWarning("No more available track points to place hazards.");
+
                                 goto EndGeneratingHazards;
                             }
                         }
@@ -420,10 +423,14 @@ namespace Map
                     TrackPointFollower trackPointFollower = hazard.GetComponent<TrackPointFollower>();
                     trackPointFollower.trackPointIndexCorrespondingTo = trackPointIndex;
                     trackPointFollower.ChangeTransformBasedOnTrackPoint(mapController);
+
+                    hazardHolder.AddTrackPoint(trackPointFollower);
                 }
             }
 
             EndGeneratingHazards:;
+
+            hazardHolder.SortArrayBasedOnTrackPointIndex();
 
         }
 

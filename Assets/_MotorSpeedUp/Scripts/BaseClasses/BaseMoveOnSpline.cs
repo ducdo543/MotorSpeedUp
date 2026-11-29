@@ -36,6 +36,7 @@ public class BaseMoveOnSpline
     public TrackPoint FurthestTrackPoint => furthestTrackPoint;
 
     private TrackPoint trackPointBehind = new TrackPoint();
+    public TrackPoint TrackPointBehind => trackPointBehind;
 
     private Quaternion previousRotation;
     private Quaternion interpolatedRotation;
@@ -132,11 +133,6 @@ public class BaseMoveOnSpline
             //Debug.Log($"furthestTrackPoint index: {furthestTrackPoint.index}");
         }
         return;
-    }
-
-    public TrackPoint GetTrackPointBehind()
-    {
-        return trackPointBehind;
     }
 
     public void CalculateInterpolatedPosition(bool isGrounded = true)
@@ -378,7 +374,7 @@ public class BaseMoveOnSpline
         float dot = Vector3.Dot(directAxis, forwardAxis);
         if (dot < 0)
         {
-            Debug.Log("Target point is behind the vehicle, horizontalInput may not be accurate");
+            //Debug.Log("Target point is behind the vehicle, horizontalInput may not be accurate");
             return 0f;
         }
             // project directAxis onto forwardAxis

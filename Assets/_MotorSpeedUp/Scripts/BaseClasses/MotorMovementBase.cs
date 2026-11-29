@@ -6,6 +6,8 @@ using UnityEngine;
 public class MotorMovementBase
 {
     [SerializeField] private MapController mapController;
+    public MapController MapController => mapController;
+
     private Rigidbody rb;
     private Transform transform; // transform of the motor, we will set it in Initialize method
 
@@ -30,6 +32,20 @@ public class MotorMovementBase
     public float CastDistance => castDistance;
     public Vector3 HalfExtents => halfExtents;
 
+    public void Initialize(Transform transform, MapController mapController, Rigidbody rb, WheelCollider[] wheelColliders)
+    {
+        this.mapController = mapController;
+        this.rb = rb;
+        this.transform = transform;
+
+        this.wheelColliders = wheelColliders;
+        if (wheelColliders.Length == 0)
+        {
+            Debug.LogWarning("No WheelCollider found!");
+        }
+
+        baseMoveOnSpline.SetFields(mapController, rb, transform);
+    }
     private void GetRotation()
     {
         Quaternion uprightRotation = baseMoveOnSpline.InterpolatedRotation;
@@ -96,20 +112,6 @@ public class MotorMovementBase
 
     // this is called simultaneously with Start(), we haven't had rb,
     // so we have to GetComponent rb again
-    public void Initialize(Transform transform, MapController mapController, Rigidbody rb, WheelCollider[] wheelColliders)
-    {
-        this.mapController = mapController;
-        this.rb = rb;
-        this.transform = transform;
-
-        this.wheelColliders = wheelColliders;
-        if (wheelColliders.Length == 0)
-        {
-            Debug.LogWarning("No WheelCollider found!");
-        }
-
-        baseMoveOnSpline.SetFields(mapController, rb, transform);
-    }
 
     public void SetInput(float verticalInput, float horizontalInput)
     {

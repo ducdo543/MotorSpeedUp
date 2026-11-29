@@ -4,6 +4,13 @@ using UnityEngine;
 
 public class AIMotorMovement : MonoBehaviour, IMotorMovement
 {
+    [Header("From Base Fields")]
+    [SerializeField] private MotorMovementBase motorMovementBase;
+
+    public BaseMoveOnSpline BaseMoveOnSpline => motorMovementBase.BaseMoveOnSpline;
+    public Quaternion InterpolatedRotation => BaseMoveOnSpline.InterpolatedRotation;
+    public TrackPoint FurthestTrackPoint => BaseMoveOnSpline.FurthestTrackPoint;
+    private MapController MapController => motorMovementBase.MapController;
 
     [Header("Specific Fields")]
     private float newVerticalInput;
@@ -16,15 +23,10 @@ public class AIMotorMovement : MonoBehaviour, IMotorMovement
     private MoveState currentState;
     private MoveState previousState;
 
+    private int inFrontHazardIndex;
+
     // for testing
     private Vector3 targetPoint = new Vector3(-8.56063652f, -2.40973282f, 48.5508347f);
-
-    [Header("Base Fields")]
-    [SerializeField] private MotorMovementBase motorMovementBase;
-
-    public BaseMoveOnSpline BaseMoveOnSpline => motorMovementBase.BaseMoveOnSpline;
-    public Quaternion InterpolatedRotation => BaseMoveOnSpline.InterpolatedRotation;
-    public TrackPoint FurthestTrackPoint => BaseMoveOnSpline.FurthestTrackPoint;
 
 
 
@@ -36,19 +38,35 @@ public class AIMotorMovement : MonoBehaviour, IMotorMovement
         }
         else
         {
-            newVerticalInput = 1f;
+            newVerticalInput = 0.8f;
         }
 
 
-        TrackPoint trackPointBehind = BaseMoveOnSpline.GetTrackPointBehind();
-        if (trackPointBehind.index < 6)
-        {
-            currentState = MoveState.MoveToTarget;
-        }
-        else
+        TrackPoint trackPointBehind = BaseMoveOnSpline.TrackPointBehind;
+        TrackPointFollower hazardTrackPointFollower = GetInFrontHazard();
+
+        HazardController hazardController = hazardTrackPointFollower.GetComponent<HazardController>();
+        TrackPoint hazardTrackPoint = hazardTrackPointFollower.TrackPoint;
+
+        if (trackPointBehind.index +3 < hazardTrackPoint.index)
         {
             currentState = MoveState.Normal;
         }
+        else
+        {
+            //currentState = MoveState.MoveToTarget;
+            DodgeType dodgeType = hazardController.DodgeType;
+            if (dodgeType == DodgeType.HasSafetyPoint)
+            {
+                currentState = MoveState.MoveToTarget;
+            }
+
+            if (dodgeType == DodgeType.None)
+            {
+                currentState = MoveState.Normal;
+            }
+        }
+
 
         if (currentState == MoveState.Normal)
         {
@@ -66,6 +84,7 @@ public class AIMotorMovement : MonoBehaviour, IMotorMovement
         }
         else if (currentState == MoveState.MoveToTarget)
         {
+            targetPoint = hazardController.SafetyPoint.position;
             newHorizontalInput = BaseMoveOnSpline.CalculateHorizontalInputToTargetPoint(targetPoint);
         }
 
@@ -73,6 +92,32 @@ public class AIMotorMovement : MonoBehaviour, IMotorMovement
         //Debug.Log($"AIHorizontalInput = {newHorizontalInput}");
         motorMovementBase.SetInput(newVerticalInput, newHorizontalInput);
     }
+
+    private TrackPointFollower GetInFrontHazard()
+    {
+        HazardHolder hazardHolder = MapController.GetComponentInChildren<HazardHolder>();
+        if (hazardHolder == null)
+        {
+            Debug.LogWarning($"Can't find HazardHolder.cs");
+            return null;
+        }
+
+        TrackPointFollower[] sortedHazardTrackPointFollowers = hazardHolder.SortedTrackPointFollowers;
+
+        while (inFrontHazardIndex < sortedHazardTrackPointFollowers.Length)
+        {
+            TrackPointFollower hazardTrackPointFollower = sortedHazardTrackPointFollowers[inFrontHazardIndex];
+
+            if (hazardTrackPointFollower.TrackPoint.index > BaseMoveOnSpline.TrackPointBehind.index)
+            {
+                return hazardTrackPointFollower;
+            }
+
+            inFrontHazardIndex++;
+        }
+
+        return null;
+    }    
 
     public void Move()
     {
@@ -111,6 +156,8 @@ public class AIMotorMovement : MonoBehaviour, IMotorMovement
     public void ResetVehicleFields(TrackPoint trackPoint)
     {
         motorMovementBase.ResetVehicleFields(trackPoint);
+
+        inFrontHazardIndex = 0;
     }
 
 
