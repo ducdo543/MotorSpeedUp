@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 328326647796568206}
   - component: {fileID: 2477297435405540522}
   - component: {fileID: 2249255866162717891}
+  - component: {fileID: 1835199199815121388}
   m_Layer: 0
   m_Name: SwordCluster3
   m_TagString: Untagged
@@ -71,6 +72,18 @@ MonoBehaviour:
   - {fileID: 5174910201828449422}
   - {fileID: 2825302418174289380}
   - {fileID: 2601590446788318852}
+--- !u!114 &1835199199815121388
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 676354689122055828}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: caf4ed09a1c4f5c4e84096a1888ac005, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
   dodgeType: 1
   safetyPoint: {fileID: 6184605616262855530}
 --- !u!1 &6056338322640778933
@@ -85,7 +98,7 @@ GameObject:
   m_Layer: 0
   m_Name: SafetyPoint
   m_TagString: Untagged
-  m_Icon: {fileID: 0}
+  m_Icon: {fileID: 7148428337604731935, guid: 0000000000000000d000000000000000, type: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
@@ -98,7 +111,7 @@ Transform:
   m_GameObject: {fileID: 6056338322640778933}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -4.24, y: 0, z: 0}
+  m_LocalPosition: {x: -4.24, y: 0.81, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

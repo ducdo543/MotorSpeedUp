@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 8341406702599916791}
   - component: {fileID: 3612736025662326735}
   - component: {fileID: 5965824509025488631}
+  - component: {fileID: -4565597336193727691}
   m_Layer: 0
   m_Name: Axe_DoubleCluster3
   m_TagString: Untagged
@@ -70,6 +71,20 @@ MonoBehaviour:
   - {fileID: 2957479040176475977}
   - {fileID: 3272372943599905671}
   - {fileID: 1929774617260619821}
+--- !u!114 &-4565597336193727691
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8284772309711742113}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: caf4ed09a1c4f5c4e84096a1888ac005, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  dodgeType: 0
+  safetyPoint: {fileID: 0}
 --- !u!1001 &6153623660811451145
 PrefabInstance:
   m_ObjectHideFlags: 0

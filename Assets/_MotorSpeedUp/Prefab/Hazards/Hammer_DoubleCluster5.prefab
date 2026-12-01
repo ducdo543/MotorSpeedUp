@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 4006911236582736701}
   - component: {fileID: 7535209419863948764}
   - component: {fileID: 7827686487316756060}
+  - component: {fileID: 1727096036810320272}
   m_Layer: 0
   m_Name: Hammer_DoubleCluster5
   m_TagString: Untagged
@@ -74,6 +75,20 @@ MonoBehaviour:
   - {fileID: 6354741641370444774}
   - {fileID: 1945452704700890956}
   - {fileID: 4805285889104288307}
+--- !u!114 &1727096036810320272
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8897440713606671104}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: caf4ed09a1c4f5c4e84096a1888ac005, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  dodgeType: 0
+  safetyPoint: {fileID: 0}
 --- !u!1001 &564343539505239021
 PrefabInstance:
   m_ObjectHideFlags: 0

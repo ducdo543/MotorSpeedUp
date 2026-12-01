@@ -391,11 +391,13 @@ public class BaseMoveOnSpline
         // now calculate and return the horizontalInput based on targetVelocityRight
         Vector3 targetVelocityRight = demandedCurrentVelocityRight;
         float horizontalInput = Vector3.Dot(targetVelocityRight, interpolatedRotation * Vector3.right) / moveSpeed; // use dot to retain the sign of the vector
-        
+
         //when playing with the above horizontalInput, i realize that
         // with current horizontalInput, acceleration is not a max value so it can't reach even approximate demandedCurrentVelocityRight
         // to solve this problem, i try to add an multiplier for it like below, it still goes to the target point
-        horizontalInput *= 2;
+
+        //horizontalInput *= directToTargetOnPlane.magnitude / 3; // multiplier decrease gradually
+        horizontalInput *= 2.5f;
 
         return horizontalInput;
         

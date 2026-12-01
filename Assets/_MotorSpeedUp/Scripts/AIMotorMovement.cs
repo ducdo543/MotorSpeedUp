@@ -15,7 +15,7 @@ public class AIMotorMovement : MonoBehaviour, IMotorMovement
     [Header("Specific Fields")]
     private float newVerticalInput;
     private float maxHorizontalInput = 0.7f;
-    private float normalHorizontalInput = 1f;
+    private float normalHorizontalInput = 0.5f;
     private float newHorizontalInput;
 
     [SerializeField] private float haftHorizontalRange = 2f;
@@ -45,17 +45,21 @@ public class AIMotorMovement : MonoBehaviour, IMotorMovement
         TrackPoint trackPointBehind = BaseMoveOnSpline.TrackPointBehind;
         TrackPointFollower hazardTrackPointFollower = GetInFrontHazard();
 
-        HazardController hazardController = hazardTrackPointFollower.GetComponent<HazardController>();
+        AIHazardSettings hazardSettings = hazardTrackPointFollower.GetComponent<AIHazardSettings>();
+        if (hazardSettings == null) Debug.LogWarning("AIHazardSettings is missing!", this);
+        
         TrackPoint hazardTrackPoint = hazardTrackPointFollower.TrackPoint;
 
-        if (trackPointBehind.index +3 < hazardTrackPoint.index)
+        //if AIMotor detects targetPoint as far away as possible, it can change the horizontal sooner 
+        // if it only changes horizontalInput when it is too close to the hazard, it's easier to die
+        if (trackPointBehind.index +5 < hazardTrackPoint.index)
         {
             currentState = MoveState.Normal;
         }
         else
         {
             //currentState = MoveState.MoveToTarget;
-            DodgeType dodgeType = hazardController.DodgeType;
+            DodgeType dodgeType = hazardSettings.DodgeType;
             if (dodgeType == DodgeType.HasSafetyPoint)
             {
                 currentState = MoveState.MoveToTarget;
@@ -70,7 +74,7 @@ public class AIMotorMovement : MonoBehaviour, IMotorMovement
 
         if (currentState == MoveState.Normal)
         {
-            if (previousState == MoveState.MoveToTarget)
+            if (previousState != MoveState.Normal)
             {
                 newHorizontalInput = normalHorizontalInput;
             }
@@ -84,7 +88,12 @@ public class AIMotorMovement : MonoBehaviour, IMotorMovement
         }
         else if (currentState == MoveState.MoveToTarget)
         {
-            targetPoint = hazardController.SafetyPoint.position;
+            targetPoint = hazardSettings.SafetyPoint.position;
+            if (targetPoint == null)
+            {
+                Debug.Log($"targetPoint is null");
+                return;
+            }
             newHorizontalInput = BaseMoveOnSpline.CalculateHorizontalInputToTargetPoint(targetPoint);
         }
 
@@ -169,6 +178,8 @@ public class AIMotorMovement : MonoBehaviour, IMotorMovement
         {
             Debug.LogWarning("No WheelCollider found!", this);
         }
+
+        newHorizontalInput = normalHorizontalInput;
 
         motorMovementBase.Initialize(transform, mapController, rb, wheelColliders);
 

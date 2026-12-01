@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 590508403698995437}
   - component: {fileID: 3720719395486586148}
   - component: {fileID: 2738371397338735541}
+  - component: {fileID: -1806682514443065713}
   m_Layer: 0
   m_Name: BobbingCluster3
   m_TagString: Untagged
@@ -34,6 +35,7 @@ Transform:
   - {fileID: 5202200420470806656}
   - {fileID: 8501084265148672066}
   - {fileID: 5660331473830593716}
+  - {fileID: 8358397196143140033}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &3720719395486586148
@@ -70,6 +72,51 @@ MonoBehaviour:
   - {fileID: 8865005690025783937}
   - {fileID: 5102249716856914499}
   - {fileID: 9059755295393427125}
+--- !u!114 &-1806682514443065713
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3540969691681642867}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: caf4ed09a1c4f5c4e84096a1888ac005, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  dodgeType: 1
+  safetyPoint: {fileID: 8358397196143140033}
+--- !u!1 &3864764785773014522
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8358397196143140033}
+  m_Layer: 0
+  m_Name: SafetyPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: -5442936267250999957, guid: 0000000000000000d000000000000000, type: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8358397196143140033
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3864764785773014522}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -2.5, y: 0.68, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 590508403698995437}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &5207241519255652931
 PrefabInstance:
   m_ObjectHideFlags: 0
