@@ -27,8 +27,8 @@ public class BaseMoveOnSpline
     [SerializeField] private float decelerationRight = 250f;
     private float decelerationOnSky = 10f;
 
-    // only for debugging
-    private Vector3 targetPointBackward;
+
+
     [Header("TrackPoint")]
 
 
@@ -304,7 +304,7 @@ public class BaseMoveOnSpline
             return;
         }
 
-        float signedDistance = CalculateDistanceToTrackDirectionPlane();
+        float signedDistance = DistanceToTrackDirectionPlane(transform.position, trackPointBehind);
         if (-haftHorizontalRange < signedDistance && signedDistance < haftHorizontalRange)
         {
             return;
@@ -325,7 +325,7 @@ public class BaseMoveOnSpline
     // if the vehicle is on the left side, return false, if on the right side, return true
     private bool IsVehicleOnRightSide()
     {
-        float signedDistance = CalculateDistanceToTrackDirectionPlane();
+        float signedDistance = DistanceToTrackDirectionPlane(transform.position, trackPointBehind);
         if (signedDistance > 0)
         {
             return true; // vehicle is on the right side
@@ -337,70 +337,145 @@ public class BaseMoveOnSpline
     }
 
     // calculate the distance from the vehicle to the plane formed by the trackDirection and Vector3.up
-    private float CalculateDistanceToTrackDirectionPlane()
+    private float DistanceToTrackDirectionPlane(Vector3 targetObjectPositio, TrackPoint trackPointBehindNearTarget)
     {
         float signedDistance = 0f;
-        TrackPoint trackPointAhead = mapController.TrackPoints[trackPointBehind.index + 1];
-        Vector3 direction = trackPointAhead.position - trackPointBehind.position;
+        TrackPoint trackPointAheadNearTarget = mapController.TrackPoints[trackPointBehindNearTarget.index + 1];
+        Vector3 direction = trackPointAheadNearTarget.position - trackPointBehindNearTarget.position;
 
         // create a plane that contains the track direction and the up vector,
         // we get its normal
         Vector3 normal = Vector3.Cross(Vector3.up, direction).normalized;
 
-        // offset between the vehicle position and the track point behind
-        Vector3 offset = transform.position - trackPointBehind.position;
+        // offset between the targetObject position and the track point behind
+        Vector3 offset = targetObjectPositio - trackPointBehindNearTarget.position;
 
         signedDistance = Vector3.Dot(offset, normal);
         return signedDistance;
     }
 
-    // a method to calculate horizontalInput (relatively, not exactly) in each frame to move to a target point
-    public float CalculateHorizontalInputToTargetPoint(Vector3 targetPoint)
+    // no need to use this method
+    //public float HorizontalInputToTargetPoint(Vector3 targetPoint)
+    //{
+    //    Vector3 currentVelocityForward = Vector3.Dot(rb.velocity, interpolatedRotation * Vector3.forward) * (interpolatedRotation * Vector3.forward);
+
+    //    Vector3 directToTarget = targetPoint - transform.position;
+    //    // project the directToTarget onto the plane that has normal is interpolatedRotation * Vector3.up
+    //    Vector3 directToTargetOnPlane = Vector3.ProjectOnPlane(directToTarget, interpolatedRotation * Vector3.up);
+
+
+    //    // calculate demandedCurrentVelocityRight based on the directToTargetOnPlane and currentVelocityForward,
+    //    // so that when we plus currentVelocityForward and demandedCurrentVelocityRight, we will get a velocity that points to the targetPoint
+    //    Vector3 forwardAxis = (interpolatedRotation * Vector3.forward).normalized;
+    //    Vector3 directAxis = directToTargetOnPlane.normalized;
+    //    // make sure this Dot product is higher than 0, otherwise the target point is behind the vehicle, just log and return 0
+    //    float dot = Vector3.Dot(directAxis, forwardAxis);
+    //    if (dot < 0)
+    //    {
+    //        //Debug.Log("Target point is behind the vehicle, horizontalInput may not be accurate");
+    //        return 0f;
+    //    }
+    //        // project directAxis onto forwardAxis
+    //    Vector3 directNormalizedOnForward = Vector3.Dot(directAxis, forwardAxis) * forwardAxis;
+    //        // now, applying minus-Vector formula to get the rightValue
+    //    Vector3 rightValue = directAxis - directNormalizedOnForward; // or we can project directAxis onto interpolatedRotation Right
+    //    // in order to add magnitude, we will multiply it with the zoom ratio of currentVelocityForward and directNormalizedOnForward
+    //    Vector3 demandedCurrentVelocityRight = rightValue * currentVelocityForward.magnitude / directNormalizedOnForward.magnitude;
+    //    // this demandedCurrentVelocityRight is the right velocity we need to have at the current moment so that the total velocity right and forward can point to the targetPoint,
+    //    // but the below will consider it as the right velocity after the current frame one frame,
+    //    // we will not assign the demandedCurrentVelocityRight to the real currentVelocityRight (we don't want to assign the velocity, cause we have already used Force to move the Vehicle),
+    //    // instead, we can consider it as the demandedTargetVelocityRight, cause BaseMoveOnSpline.Move() method's force will gradually push the vehicle to that targetVelocityRight, even though this way is not exactly as the real result of physics, but we can accept, cause it's only different for one frame 
+
+    //    // now calculate the physics force based on demandedTargetVelocityRight
+    //    // force.deltaT = mass * deltaV
+    //    Vector3 demandedTargetVelocityRight = demandedCurrentVelocityRight;
+    //    Vector3 currentVelocityRight = Vector3.Dot(rb.velocity, interpolatedRotation * Vector3.right) * (interpolatedRotation * Vector3.right);
+    //    Vector3 demandedHorizontalForce = rb.mass * (demandedTargetVelocityRight - currentVelocityRight) / Time.fixedDeltaTime;
+
+        
+    //    float horizontalInput = HorizontalBasedOnForce(demandedHorizontalForce);
+
+    //    // discard the below comment
+    //    //when playing with the above horizontalInput, i realize that
+    //    // with current horizontalInput, acceleration is not a max value so it can't reach even approximate demandedCurrentVelocityRight
+    //    // to solve this problem, i try to add an multiplier for it like below, it still goes to the target point
+
+    //    //horizontalInput *= directToTargetOnPlane.magnitude / 3; // multiplier decrease gradually
+    //    //horizontalInput *= 2.5f;
+    //    Debug.Log($"HorizontalInput = {horizontalInput}, demandedCurrentVelocityRight = {demandedCurrentVelocityRight}, currentVelocityRight = {currentVelocityRight}");
+
+    //    return horizontalInput;
+        
+
+    //}
+
+    public float HorizontalInputToLateralPlane(Vector3 targetPointPosition, TrackPoint trackPointBehindNearTarget)
     {
-        Vector3 currentVelocityForward = Vector3.Dot(rb.velocity, interpolatedRotation * Vector3.forward) * (interpolatedRotation * Vector3.forward);
+        // distance of the targetPoint to the middle plane of the track direction nearest to the targetPoint
+        float signedDistanceTarget = DistanceToTrackDirectionPlane(targetPointPosition, trackPointBehindNearTarget);
+        // distance of the vehicle to the middle plane of the track direction nearest to the player
+        float signedDistanceVehicle = DistanceToTrackDirectionPlane(transform.position, trackPointBehind);
 
-        targetPointBackward = targetPoint;
+        // imagine we move the targetPoint to the trackPointBehind near the vehicle,
+        // keep the same signedDistanceTarget,
+        // lateral plane is the plane that has normal is interpolatedRotation * Vector3.right and contains that targetPoint after we move it,
+        // distance of vehicle to the lateral plane
+        float offsetDistance = signedDistanceVehicle - signedDistanceTarget;
 
-        Vector3 directToTarget = targetPointBackward - transform.position;
-        // project the directToTarget onto the plane that has normal is interpolatedRotation * Vector3.up
-        Vector3 directToTargetOnPlane = Vector3.ProjectOnPlane(directToTarget, interpolatedRotation * Vector3.up);
-
-
-        // calculate demandedCurrentVelocityRight based on the directToTargetOnPlane and currentVelocityForward,
-        // so that when we plus currentVelocityForward and demandedCurrentVelocityRight, we will get a velocity that points to the targetPoint
-        Vector3 forwardAxis = (interpolatedRotation * Vector3.forward).normalized;
-        Vector3 directAxis = directToTargetOnPlane.normalized;
-        // make sure this Dot product is higher than 0, otherwise the target point is behind the vehicle, just log and return 0
-        float dot = Vector3.Dot(directAxis, forwardAxis);
-        if (dot < 0)
+        float horizontalInput = 0f;
+        // stop the horizontalInput sooner so that the vehicle can decelerate gradually before it reaches the lateral plane
+        if (Mathf.Abs(offsetDistance) < 0.4f)
         {
-            //Debug.Log("Target point is behind the vehicle, horizontalInput may not be accurate");
-            return 0f;
+            return horizontalInput;
         }
-            // project directAxis onto forwardAxis
-        Vector3 directNormalizedOnForward = Vector3.Dot(directAxis, forwardAxis) * forwardAxis;
-            // now, applying minus-Vector formula to get the rightValue
-        Vector3 rightValue = directAxis - directNormalizedOnForward; // or we can project directAxis onto interpolatedRotation Right
-        // in order to add magnitude, we will multiply it with the zoom ratio of currentVelocityForward and directNormalizedOnForward
-        Vector3 demandedCurrentVelocityRight = rightValue * currentVelocityForward.magnitude / directNormalizedOnForward.magnitude;
-        // this demandedCurrentVelocityRight is the right velocity we need to have at the current moment so that the total velocity right and forward can point to the targetPoint,
-        // but the below will consider it as the right velocity after the current frame one frame,
-        // we will not assign the demandedCurrentVelocityRight to the real currentVelocityRight (we don't want to assign the velocity, cause we have already used Force to move the Vehicle),
-        // instead, we can consider it as the targetVelocityRight, cause BaseMoveOnSpline.Move() method's force will gradually push the vehicle to that targetVelocityRight, even though this way is not exactly as the real result of physics, but we can accept, cause it's only different for one frame 
-        
-        // now calculate and return the horizontalInput based on targetVelocityRight
-        Vector3 targetVelocityRight = demandedCurrentVelocityRight;
-        float horizontalInput = Vector3.Dot(targetVelocityRight, interpolatedRotation * Vector3.right) / moveSpeed; // use dot to retain the sign of the vector
 
-        //when playing with the above horizontalInput, i realize that
-        // with current horizontalInput, acceleration is not a max value so it can't reach even approximate demandedCurrentVelocityRight
-        // to solve this problem, i try to add an multiplier for it like below, it still goes to the target point
-
-        //horizontalInput *= directToTargetOnPlane.magnitude / 3; // multiplier decrease gradually
-        horizontalInput *= 2.5f;
-
+        horizontalInput = -offsetDistance * 1.3f; // multiplier can be adjusted
         return horizontalInput;
-        
+
+        // TODO: if velocityForward is too high (like going down a slope),
+        // signedDistanceVehicle will be larger, 
+        // and maybe horizontalInput can't be enough to move the vehicle to the lateral plane,
+        // and so the AI vehicle can die
+        // maybe we have to slow the vehicle down
+
+
+
+        // discard the below comment
+        //// we want demandedCurrentVelocityRight is proportional to the offsetDistance and has opposite direction, we can use a multiplier to adjust the sensitivity
+        //Vector3 demandedCurrentVelocityRight = -offsetDistance * (interpolatedRotation * Vector3.right) * 2f;
+        //// debug offsetDistance
+        //Debug.Log($"offsetDistance = {offsetDistance}");
+        //// multiplier can be adjusted
+
+        //// this demandedCurrentVelocityRight is the right velocity we need to have at the current moment so that the total velocity right and forward can point to the targetPoint,                                                                                                                
+        //// but the below will consider it as the right velocity after the current frame one frame,                                                                                                                
+        //// we will not assign the demandedCurrentVelocityRight to the real currentVelocityRight (we don't want to assign the velocity, cause we have already used Force to move the Vehicle),                                                                                                                
+        //// instead, we can consider it as the demandedTargetVelocityRight, cause BaseMoveOnSpline.Move() method's force will gradually push the vehicle to that targetVelocityRight, even though this way is not exactly as the real result of physics, but we can accept, cause it's only different for one frame 
+
+        //// now calculate the physics force based on demandedTargetVelocityRight
+        //// force.deltaT = mass * deltaV
+        //Vector3 demandedTargetVelocityRight = demandedCurrentVelocityRight;
+        //Vector3 currentVelocityRight = Vector3.Dot(rb.velocity, interpolatedRotation * Vector3.right) * (interpolatedRotation * Vector3.right);
+        //Vector3 demandedHorizontalForce = rb.mass * (demandedTargetVelocityRight - currentVelocityRight) / Time.fixedDeltaTime;
+
+
+        //horizontalInput = HorizontalBasedOnForce(demandedHorizontalForce);
+
+        ////float horizontalInput = -offsetDistance / 1.5f; // multiplier can be adjusted
+        ////Debug.Log($"HorizontalInput = {horizontalInput}, OffsetDistance = {offsetDistance}");
 
     }
+
+    // no need to use this method
+    //private float HorizontalBasedOnForce(Vector3 demandedHorizontalForce)
+    //{
+    //    // forceRight = speedErrorRight * accelerationRight;,
+    //    // we do this on Move() method, so we can reverse the formula to get the horizontalInput based on the demandedHorizontalForce
+    //    Vector3 speedErrorRight = demandedHorizontalForce / accelerationRight;
+    //    Vector3 currentVelocityRight = Vector3.Dot(rb.velocity, interpolatedRotation * Vector3.right) * (interpolatedRotation * Vector3.right);
+    //    Vector3 assumptionTargetVelocityRight = speedErrorRight + currentVelocityRight;
+    //    float horizontalInput = Vector3.Dot(assumptionTargetVelocityRight, interpolatedRotation * Vector3.right) / moveSpeed; // use dot to retain the sign of the vector
+
+    //    return horizontalInput;
+    //}
 }

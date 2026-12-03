@@ -15,10 +15,10 @@ public class AIMotorMovement : MonoBehaviour, IMotorMovement
     [Header("Specific Fields")]
     private float newVerticalInput;
     private float maxHorizontalInput = 0.7f;
-    private float normalHorizontalInput = 0.5f;
+    private float normalHorizontalInput = 0.4f;
     private float newHorizontalInput;
 
-    [SerializeField] private float haftHorizontalRange = 2f;
+    [SerializeField] private float haftHorizontalRange = 1.5f;
 
     private MoveState currentState;
     private MoveState previousState;
@@ -52,7 +52,7 @@ public class AIMotorMovement : MonoBehaviour, IMotorMovement
 
         //if AIMotor detects targetPoint as far away as possible, it can change the horizontal sooner 
         // if it only changes horizontalInput when it is too close to the hazard, it's easier to die
-        if (trackPointBehind.index +5 < hazardTrackPoint.index)
+        if (trackPointBehind.index + 12 < hazardTrackPoint.index)
         {
             currentState = MoveState.Normal;
         }
@@ -68,6 +68,11 @@ public class AIMotorMovement : MonoBehaviour, IMotorMovement
             if (dodgeType == DodgeType.None)
             {
                 currentState = MoveState.Normal;
+            }
+
+            if (dodgeType == DodgeType.NeedToWait)
+            {
+                currentState = MoveState.SlowDownToDodge;
             }
         }
 
@@ -94,7 +99,16 @@ public class AIMotorMovement : MonoBehaviour, IMotorMovement
                 Debug.Log($"targetPoint is null");
                 return;
             }
-            newHorizontalInput = BaseMoveOnSpline.CalculateHorizontalInputToTargetPoint(targetPoint);
+            //newHorizontalInput = BaseMoveOnSpline.HorizontalInputToTargetPoint(targetPoint);
+            newHorizontalInput = BaseMoveOnSpline.HorizontalInputToLateralPlane(targetPoint, hazardTrackPoint);
+
+        }
+        else if (currentState == MoveState.SlowDownToDodge)
+        {
+            // first, we want the horizontalInput will push the vehicle into the middle of the road
+            targetPoint = Vector3.zero;
+            TrackPoint trackPointOfTarget = MapController.TrackPoints[0];
+            newHorizontalInput = BaseMoveOnSpline.HorizontalInputToLateralPlane(targetPoint, trackPointOfTarget);
         }
 
         newHorizontalInput = Mathf.Clamp(newHorizontalInput, -maxHorizontalInput, maxHorizontalInput) * 2f;
@@ -218,6 +232,7 @@ public class AIMotorMovement : MonoBehaviour, IMotorMovement
     private enum MoveState
     {
         Normal,
-        MoveToTarget
+        MoveToTarget,
+        SlowDownToDodge,
     }    
 }

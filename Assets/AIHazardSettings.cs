@@ -16,5 +16,5 @@ public enum DodgeType
 {
     None,
     HasSafetyPoint,
-
+    NeedToWait,
 }

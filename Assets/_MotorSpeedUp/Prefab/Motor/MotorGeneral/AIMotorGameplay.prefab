@@ -108,9 +108,10 @@ MonoBehaviour:
     leanAngleMultiplier: 22
     wheelColliders: []
     baseMoveOnSpline:
-      moveSpeed: 40
+      moveSpeed: 50
       acchieveTargetSpeedInstantly: 0
-      acceleration: 30
+      accelerationForward: 30
+      accelerationRight: 30
       decelerationForward: 30
       decelerationRight: 250
       groundLayer:
@@ -119,6 +120,7 @@ MonoBehaviour:
       raycastDistance: 6
     castDistance: 2
     halfExtents: {x: 0.1, y: 0.1, z: 1.07}
+  haftHorizontalRange: 2
 --- !u!114 &9138568954950021227
 MonoBehaviour:
   m_ObjectHideFlags: 0

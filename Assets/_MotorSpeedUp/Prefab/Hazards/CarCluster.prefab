@@ -139,7 +139,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: caf4ed09a1c4f5c4e84096a1888ac005, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  dodgeType: 0
+  dodgeType: 2
   safetyPoint: {fileID: 0}
 --- !u!1001 &1249043965186706291
 PrefabInstance:
