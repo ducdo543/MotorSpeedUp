@@ -109,7 +109,12 @@ public class AIMotorMovement : MonoBehaviour, IMotorMovement
             targetPoint = Vector3.zero;
             TrackPoint trackPointOfTarget = MapController.TrackPoints[0];
             newHorizontalInput = BaseMoveOnSpline.HorizontalInputToLateralPlane(targetPoint, trackPointOfTarget);
+
+            // then, we want the verticalInput will slow down the vehicle
+            HazardMotion middleHazardMotion = hazardSettings.MiddleHazardMotion;
+            newVerticalInput = BaseMoveOnSpline.VerticalInputToWaitMiddleHazard(middleHazardMotion, hazardTrackPoint);
         }
+
 
         newHorizontalInput = Mathf.Clamp(newHorizontalInput, -maxHorizontalInput, maxHorizontalInput) * 2f;
         //Debug.Log($"AIHorizontalInput = {newHorizontalInput}");

@@ -108,7 +108,7 @@ MonoBehaviour:
     leanAngleMultiplier: 22
     wheelColliders: []
     baseMoveOnSpline:
-      moveSpeed: 50
+      moveSpeed: 30
       acchieveTargetSpeedInstantly: 0
       accelerationForward: 30
       accelerationRight: 30

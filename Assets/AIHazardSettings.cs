@@ -10,6 +10,10 @@ public class AIHazardSettings : MonoBehaviour
 
     [SerializeField] private Transform safetyPoint;
     public Transform SafetyPoint => dodgeType == DodgeType.HasSafetyPoint ? safetyPoint : null;
+
+    // a middle hazard motion that can collide with the vehicle, we will consider it
+    [SerializeField] private HazardMotion middleHazardMotion; 
+    public HazardMotion MiddleHazardMotion => middleHazardMotion;
 }
 
 public enum DodgeType

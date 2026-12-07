@@ -85,6 +85,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   dodgeType: 2
   safetyPoint: {fileID: 0}
+  middleHazardMotion: {fileID: 2957479040176475977}
 --- !u!1001 &6153623660811451145
 PrefabInstance:
   m_ObjectHideFlags: 0

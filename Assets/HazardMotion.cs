@@ -15,16 +15,28 @@ public class HazardMotion : MonoBehaviour
     [SerializeField] private Transform theHolder; // the gameObject itself rotating, so we lose the original axes, use this instead
     [SerializeField] private HazardProperties hazardProperties;
 
-    private void Start()
-    {
-        theHolder.localPosition = theHolder.localPosition + hazardProperties.offsetFromOriginPosition;
-        theHolder.localRotation = theHolder.localRotation * Quaternion.Euler(hazardProperties.offsetFromOriginAngle);
-        
-    }
+    private Vector3 startPosition;
+    private Vector3 endPosition;
+    private Quaternion startRotation;
+    private Quaternion endRotation;
 
+    private float currentTime = 0f;
+
+    private void Update()
+    {
+        currentTime += Time.deltaTime;
+    }
     public void StartMotion(float delay = 0f)
     {
         this.delay = delay;
+        startPosition = theHolder.localPosition + hazardProperties.offsetFromOriginPosition;
+        startRotation = theHolder.localRotation * Quaternion.Euler(hazardProperties.offsetFromOriginAngle);
+        endPosition = startPosition + hazardProperties.moveDistance;
+        endRotation = startRotation * Quaternion.Euler(hazardProperties.rotateAngle);
+
+        theHolder.localPosition = startPosition;
+        theHolder.localRotation = startRotation;
+
         Invoke(nameof(MoveAndRotate), delay);
     }
 
@@ -38,8 +50,6 @@ public class HazardMotion : MonoBehaviour
     #region Move
     IEnumerator Move()
     {
-        Vector3 startPosition = theHolder.localPosition;
-        Vector3 endPosition = startPosition + hazardProperties.moveDistance;
         while (isMotion && hazardProperties.moveDistance != Vector3.zero)
         {
             switch (hazardProperties.moveType)
@@ -54,20 +64,20 @@ public class HazardMotion : MonoBehaviour
                 case LoopType.Yoyo:
                     yield return MoveTo(endPosition);
                     theHolder.position = startPosition; // reset position to start
-                    break; 
+                    break;
             }
         }
-    }    
+    }
 
     IEnumerator MoveTo(Vector3 targetPosition)
     {
         float elapsedTime = 0f;
-        Vector3 startPosition = theHolder.localPosition;
+        Vector3 beginPosition = theHolder.localPosition;
         while (elapsedTime < hazardProperties.moveDuration)
         {
             float t = elapsedTime / hazardProperties.moveDuration;
             float easedT = DOVirtual.EasedValue(0f, 1f, t, hazardProperties.moveEase);
-            theHolder.localPosition = Vector3.Lerp(startPosition, targetPosition, easedT);
+            theHolder.localPosition = Vector3.Lerp(beginPosition, targetPosition, easedT);
             elapsedTime += Time.deltaTime;
             yield return null;
         }
@@ -83,8 +93,6 @@ public class HazardMotion : MonoBehaviour
         // we work with angle instead of quaternion to control the direction of rotation
         // cause slerp of quaternion guess the shortest path
         // but in this project, no need to
-        Quaternion startRotation = theHolder.localRotation;
-        Quaternion endRotation = startRotation * Quaternion.Euler(hazardProperties.rotateAngle);
         while (isMotion && hazardProperties.rotateAngle != Vector3.zero)
         {
             switch (hazardProperties.rotateType)
@@ -107,25 +115,82 @@ public class HazardMotion : MonoBehaviour
     IEnumerator RotateTo(Quaternion targetRotation)
     {
         float elapsedTime = 0f;
-        Quaternion startRotation = theHolder.localRotation;
+        Quaternion beginRotation = theHolder.localRotation;
         while (elapsedTime < hazardProperties.rotateDuration)
         {
             float t = elapsedTime / hazardProperties.rotateDuration;
             float easedT = DOVirtual.EasedValue(0f, 1f, t, hazardProperties.rotateEase);
             // debug t and easedT
             //Debug.Log($"RotateTo: t={t}, easedT={easedT}");
-            theHolder.localRotation = Quaternion.Lerp(startRotation, targetRotation, easedT);
+            theHolder.localRotation = Quaternion.Lerp(beginRotation, targetRotation, easedT);
             elapsedTime += Time.deltaTime;
             yield return null;
         }
         theHolder.localRotation = targetRotation;
     }
 
+    public Quaternion PredictRotation(float additionalTime)
+    {
+        Quaternion predictedRotation = startRotation;
+
+        float futureTimeFromStart = currentTime + additionalTime;
+
+        float futureTimeAfterDelay = futureTimeFromStart - delay;
+
+        if (futureTimeAfterDelay < 0f)
+        {
+            Debug.Log($"PredictRotation: futureTimeAfterDelay < 0, returning startRotation={startRotation}");
+            return startRotation; // no change yet
+        }
+
+        float timeAfterDelay = 0f;
+
+        while (timeAfterDelay < futureTimeAfterDelay)
+        {
+            switch (hazardProperties.rotateType)
+            {
+                case LoopType.None:
+                    return predictedRotation;
+
+                case LoopType.Loop:
+                    predictedRotation = PredictRotationTo(startRotation, endRotation, ref timeAfterDelay, futureTimeAfterDelay);
+                    if (timeAfterDelay >= futureTimeAfterDelay)
+                    {
+                        return predictedRotation;
+                    }
+                    predictedRotation = PredictRotationTo(endRotation, startRotation, ref timeAfterDelay, futureTimeAfterDelay);
+                    break;
+                case LoopType.Yoyo:
+                    return predictedRotation;
+            }
+        }
+
+        return predictedRotation;
+    }
+
+    private Quaternion PredictRotationTo(Quaternion beginRotation, Quaternion targetRotation, ref float timeAfterDelay, float futureTimeAfterDelay)
+    {
+        Quaternion predictedRotation = beginRotation;
+        float elapsedTime = 0f;
+        while (elapsedTime < hazardProperties.rotateDuration
+            && timeAfterDelay < futureTimeAfterDelay)
+
+        {
+            float t = elapsedTime / hazardProperties.rotateDuration;
+            float easedT = DOVirtual.EasedValue(0f, 1f, t, hazardProperties.rotateEase);
+            // debug t and easedT
+            //Debug.Log($"RotateTo: t={t}, easedT={easedT}");
+            predictedRotation = Quaternion.Lerp(beginRotation, targetRotation, easedT);
+            elapsedTime += Time.deltaTime;
+            timeAfterDelay += Time.deltaTime;
+        }
+
+        return predictedRotation;
+    }
+}
     #endregion
 
-}
-
-[Serializable]
+    [Serializable]
 public struct HazardProperties
 {
     [Header("Move")]
