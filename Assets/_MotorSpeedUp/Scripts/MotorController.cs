@@ -40,7 +40,12 @@ public class MotorController : MonoBehaviour
     // Update is called once per frame
     IEnumerator MotorUpdate()
     {
+        // debug this run
+        // Debug.Log($"MotorController: {gameObject.name} | ID: {gameObject.GetInstanceID()}",gameObject);
+
         yield return null; // wait for one frame to ensure all child components are initialized in the Start() method (if they have) before proceeding
+        
+        //Debug.Log($"MotorController: {gameObject.name} | ID: {gameObject.GetInstanceID()} | MotorUpdate started", gameObject);
 
         while (true)
         {

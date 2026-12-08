@@ -17,13 +17,16 @@ public class RaceInitializer : MonoBehaviour
     [Header("Other SerializeFields")]
     [SerializeField] private MotorBikerSpawner motorBikerSpawner;
 
+    [SerializeField] private PredictionSceneManager predictionSceneManager;
+
     private GameObject motorGameplay;
     private GameObject aiMotorGameplay;
+    private GameObject predictionAIMotorGameplay;
     private GameObject map;
 
     private void Awake()
     {
-        SpawnMap();
+        map = SpawnMap();
 
         // spawn the main motor and biker
         motorGameplay = Instantiate(motorGameplayPrefab, transform);
@@ -37,18 +40,35 @@ public class RaceInitializer : MonoBehaviour
         BikerType aiBikerType = GameManager.Instance.DataManager.MotorSpeedUpData.BikerType;
         motorBikerSpawner.SpawnMotorBiker(aiMotorGameplay.transform, aiMotorType, aiBikerType);
 
+        // create a predictionAIMotorGameplay
+        // can't use this:
+        // predictionAIMotorGameplay = Instantiate(aiMotorGameplay); 
+        // cause motorBikerSpawner.SpawnMotorBiker hasn't done yet
+
+        predictionAIMotorGameplay = Instantiate(aiMotorGameplayPrefab); // making this a root so that we can move it to another scene later
+        MotorType predictionAIMotorType = GameManager.Instance.DataManager.MotorSpeedUpData.MotorType;
+        BikerType predictionAIBikerType = GameManager.Instance.DataManager.MotorSpeedUpData.BikerType;
+        motorBikerSpawner.SpawnMotorBiker(predictionAIMotorGameplay.transform, predictionAIMotorType, predictionAIBikerType);
+
+
         RegisterForCameraTarget();
 
         // register for motor and ai motor
         MotorController motorController = motorGameplay.GetComponent<MotorController>();
         MotorController aiMotorController = aiMotorGameplay.GetComponent<MotorController>();
+        MotorController predictionAIMotorController = predictionAIMotorGameplay.GetComponent<MotorController>();
         RegisterForMotorGameplay(motorController);
         RegisterForMotorGameplay(aiMotorController);
+        
+
+        // create a physics scene
+        predictionSceneManager.Initialize(map, aiMotorGameplay, predictionAIMotorGameplay);
+
 
         RegisterForMapGoalGate();
     }
 
-    private void SpawnMap()
+    private GameObject SpawnMap()
     {
         // note that GameManager need to be initialized first before getting the current level
         int currentLevel = GameManager.Instance.DataManager.MotorSpeedUpData.Level;
@@ -57,10 +77,10 @@ public class RaceInitializer : MonoBehaviour
         if (mapPrefab == null)
         {
             Debug.LogError("Can't instantiate map prefab, Map prefab not found for level: " + currentLevel);
-            return;
+            return null;
         }
 
-        map = Instantiate(mapPrefab, transform);
+        return Instantiate(mapPrefab, transform);
     }    
 
 

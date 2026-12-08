@@ -778,6 +778,7 @@ MonoBehaviour:
     type: 3}
   uiRaceManager: {fileID: 1101478113}
   motorBikerSpawner: {fileID: 1243535256}
+  predictionSceneManager: {fileID: 2134099291}
 --- !u!4 &1243535255
 Transform:
   m_ObjectHideFlags: 0

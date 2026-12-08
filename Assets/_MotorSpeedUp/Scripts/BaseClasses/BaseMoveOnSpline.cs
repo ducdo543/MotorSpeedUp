@@ -340,7 +340,7 @@ public class BaseMoveOnSpline
     }
 
     // calculate the distance from the vehicle to the plane formed by the trackDirection and Vector3.up
-    private float DistanceToTrackDirectionPlane(Vector3 targetObjectPositio, TrackPoint trackPointBehindNearTarget)
+    private float DistanceToTrackDirectionPlane(Vector3 targetObjectPosition, TrackPoint trackPointBehindNearTarget)
     {
         float signedDistance = 0f;
         TrackPoint trackPointAheadNearTarget = mapController.TrackPoints[trackPointBehindNearTarget.index + 1];
@@ -351,7 +351,7 @@ public class BaseMoveOnSpline
         Vector3 normal = Vector3.Cross(Vector3.up, direction).normalized;
 
         // offset between the targetObject position and the track point behind
-        Vector3 offset = targetObjectPositio - trackPointBehindNearTarget.position;
+        Vector3 offset = targetObjectPosition - trackPointBehindNearTarget.position;
 
         signedDistance = Vector3.Dot(offset, normal);
         return signedDistance;
@@ -469,89 +469,90 @@ public class BaseMoveOnSpline
 
     }
 
-    public float VerticalInputToWaitMiddleHazard(HazardMotion middleHazardMotion, TrackPoint hazardTrackPoint)
-    {
-        float verticalInput = 0.8f;
-        //// In Unity, I'm gonna need to calculate the middle distance between the vehicle and the hazardTrackpoint. So with the current velocity forward (suppose that velocity forward have the same trackDirection of two trackPoints),
-        //// I can calculate the time to reach the hazard.
-        //// I will calculate it. First, the distance between the hazard trackPoint and the trackPoint behind where I have an offset index. Then I will multiply it with ten because ten is the distance between two trackPoints.
-        //// Then I will minus the distance from the vehicle to the checkpoint behind
-        //float distanceTrackPointToHazard = (hazardTrackPoint.index - trackPointBehind.index) * 10f; // distance between two checkpoints is 10
-        //// trackPointAhead
-        //TrackPoint trackPointAhead = mapController.TrackPoints[trackPointBehind.index + 1];
-        //Vector3 twoTrackPointDirection = trackPointAhead.position - trackPointBehind.position;
-        //float distannceVehicleToTrackPointBehind = Vector3.Dot(transform.position - trackPointBehind.position, twoTrackPointDirection.normalized);
-        //float distanceVehicleToHazard = distanceTrackPointToHazard - distannceVehicleToTrackPointBehind;
+    // discard the below comment
+    //public float VerticalInputToWaitMiddleHazard(HazardMotion middleHazardMotion, TrackPoint hazardTrackPoint)
+    //{
+    //    float verticalInput = 0.8f;
+    //    //// In Unity, I'm gonna need to calculate the middle distance between the vehicle and the hazardTrackpoint. So with the current velocity forward (suppose that velocity forward have the same trackDirection of two trackPoints),
+    //    //// I can calculate the time to reach the hazard.
+    //    //// I will calculate it. First, the distance between the hazard trackPoint and the trackPoint behind where I have an offset index. Then I will multiply it with ten because ten is the distance between two trackPoints.
+    //    //// Then I will minus the distance from the vehicle to the checkpoint behind
+    //    //float distanceTrackPointToHazard = (hazardTrackPoint.index - trackPointBehind.index) * 10f; // distance between two checkpoints is 10
+    //    //// trackPointAhead
+    //    //TrackPoint trackPointAhead = mapController.TrackPoints[trackPointBehind.index + 1];
+    //    //Vector3 twoTrackPointDirection = trackPointAhead.position - trackPointBehind.position;
+    //    //float distannceVehicleToTrackPointBehind = Vector3.Dot(transform.position - trackPointBehind.position, twoTrackPointDirection.normalized);
+    //    //float distanceVehicleToHazard = distanceTrackPointToHazard - distannceVehicleToTrackPointBehind;
 
-        //float velocityForward = Vector3.Dot(rb.velocity, interpolatedRotation * Vector3.forward);
-        //if (velocityForward <= 0)
-        //{
-        //    // if the vehicle is not moving forward, we can't calculate the time to reach the hazard, so we just return a positive verticalInput to move forward
-        //    return velocityForward = 0.8f;
-        //}
+    //    //float velocityForward = Vector3.Dot(rb.velocity, interpolatedRotation * Vector3.forward);
+    //    //if (velocityForward <= 0)
+    //    //{
+    //    //    // if the vehicle is not moving forward, we can't calculate the time to reach the hazard, so we just return a positive verticalInput to move forward
+    //    //    return velocityForward = 0.8f;
+    //    //}
 
-        //float timeToReachHazard = distanceVehicleToHazard / velocityForward;
+    //    //float timeToReachHazard = distanceVehicleToHazard / velocityForward;
 
-        float timeToReachHazard = PredictTimeToReachHazard(hazardTrackPoint, verticalInput);
-        //Debug.Log($"timeToReachHazard = {timeToReachHazard}");
+    //    float timeToReachHazard = PredictTimeToReachHazard(hazardTrackPoint, verticalInput);
+    //    //Debug.Log($"timeToReachHazard = {timeToReachHazard}");
 
-        // we want to know at after that timeToReachHazard, the middleHazardMotion will be at what position or rotation
-        if (middleHazardMotion == null)
-        {
-            Debug.LogWarning($"middleHazardMotion is null");
-            return verticalInput;
-        }
-        Quaternion predictedHazardRotation = middleHazardMotion.PredictRotation(timeToReachHazard);
-        // turn this into euler and debug.log
-        Debug.Log($"Predicted Hazard Rotation: {predictedHazardRotation.eulerAngles}");
+    //    // we want to know at after that timeToReachHazard, the middleHazardMotion will be at what position or rotation
+    //    if (middleHazardMotion == null)
+    //    {
+    //        Debug.LogWarning($"middleHazardMotion is null");
+    //        return verticalInput;
+    //    }
+    //    Quaternion predictedHazardRotation = middleHazardMotion.PredictRotation(timeToReachHazard);
+    //    // turn this into euler and debug.log
+    //    Debug.Log($"Predicted Hazard Rotation: {predictedHazardRotation.eulerAngles}");
 
-        return verticalInput;
-    }
+    //    return verticalInput;
+    //}
 
-    private float PredictTimeToReachHazard(TrackPoint hazardTrackPoint, float verticalInput)
-    {
-        // we will assume that the vehicle velocity forward has the same direction of two trackPoints
-        // we can't assume this velocity constant, cause some parts of the road are slope
-        // we also assume that the vehicle won't change its acceleration and
-        // not on sky (not different from isGrounded)
-        // and we assume friction force is so small that we can ignore it
+    //private float PredictTimeToReachHazard(TrackPoint hazardTrackPoint, float verticalInput)
+    //{
+    //    // we will assume that the vehicle velocity forward has the same direction of two trackPoints
+    //    // we can't assume this velocity constant, cause some parts of the road are slope
+    //    // we also assume that the vehicle won't change its acceleration and
+    //    // not on sky (not different from isGrounded)
+    //    // and we assume friction force is so small that we can ignore it
 
-        float timeToReachHazard = 0f;
+    //    float timeToReachHazard = 0f;
 
-        float currentVelocityForward = Vector3.Dot(rb.velocity, interpolatedRotation * Vector3.forward);
-        float nextFrameVelocityForward = 0f;
+    //    float currentVelocityForward = Vector3.Dot(rb.velocity, interpolatedRotation * Vector3.forward);
+    //    float nextFrameVelocityForward = 0f;
 
-        int proceedIndex = trackPointBehind.index;
-        float targetVelocityForwardBasedOnInput = verticalInput * moveSpeed;
+    //    int proceedIndex = trackPointBehind.index;
+    //    float targetVelocityForwardBasedOnInput = verticalInput * moveSpeed;
 
-        Vector3 middleTrack = mapController.TrackPoints[proceedIndex + 1].position - mapController.TrackPoints[proceedIndex].position;
-        // travelDistance is calculated based on the future trackPointBehind
-        float traveledDistance = Vector3.Dot(transform.position - trackPointBehind.position, middleTrack.normalized);
+    //    Vector3 middleTrack = mapController.TrackPoints[proceedIndex + 1].position - mapController.TrackPoints[proceedIndex].position;
+    //    // travelDistance is calculated based on the future trackPointBehind
+    //    float traveledDistance = Vector3.Dot(transform.position - trackPointBehind.position, middleTrack.normalized);
 
-        while (proceedIndex < hazardTrackPoint.index)
-        {
+    //    while (proceedIndex < hazardTrackPoint.index)
+    //    {
 
-            // the force we add like in Move() method
-            float forceForwardAdd = (targetVelocityForwardBasedOnInput - currentVelocityForward) * accelerationForward;
-            // gravity force on middleTrack
-            float gravityForceOnMiddleTrack = Vector3.Dot(Physics.gravity, middleTrack.normalized) * rb.mass;
-            // F.DeltaT = m.DeltaV
-            nextFrameVelocityForward = currentVelocityForward + (forceForwardAdd + gravityForceOnMiddleTrack) * Time.fixedDeltaTime / rb.mass;
-            // distance = (v1 + v2) / 2 * t
-            float deltaDistance = (currentVelocityForward + nextFrameVelocityForward) / 2f * Time.fixedDeltaTime;
-            traveledDistance += deltaDistance;
-            currentVelocityForward = nextFrameVelocityForward;
+    //        // the force we add like in Move() method
+    //        float forceForwardAdd = (targetVelocityForwardBasedOnInput - currentVelocityForward) * accelerationForward;
+    //        // gravity force on middleTrack
+    //        float gravityForceOnMiddleTrack = Vector3.Dot(Physics.gravity, middleTrack.normalized) * rb.mass;
+    //        // F.DeltaT = m.DeltaV
+    //        nextFrameVelocityForward = currentVelocityForward + (forceForwardAdd + gravityForceOnMiddleTrack) * Time.fixedDeltaTime / rb.mass;
+    //        // distance = (v1 + v2) / 2 * t
+    //        float deltaDistance = (currentVelocityForward + nextFrameVelocityForward) / 2f * Time.fixedDeltaTime;
+    //        traveledDistance += deltaDistance;
+    //        currentVelocityForward = nextFrameVelocityForward;
 
-            timeToReachHazard += Time.fixedDeltaTime;
-            if (traveledDistance >= middleTrack.magnitude)
-            {
-                proceedIndex++;
-                traveledDistance = 0f;
-            }
-        }
+    //        timeToReachHazard += Time.fixedDeltaTime;
+    //        if (traveledDistance >= middleTrack.magnitude)
+    //        {
+    //            proceedIndex++;
+    //            traveledDistance = 0f;
+    //        }
+    //    }
 
-        return timeToReachHazard;
-    }
+    //    return timeToReachHazard;
+    //}
 
     // no need to use this method
     //private float HorizontalBasedOnForce(Vector3 demandedHorizontalForce)

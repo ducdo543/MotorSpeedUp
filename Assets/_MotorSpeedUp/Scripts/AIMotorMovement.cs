@@ -105,14 +105,14 @@ public class AIMotorMovement : MonoBehaviour, IMotorMovement
         }
         else if (currentState == MoveState.SlowDownToDodge)
         {
-            // first, we want the horizontalInput will push the vehicle into the middle of the road
-            targetPoint = Vector3.zero;
-            TrackPoint trackPointOfTarget = MapController.TrackPoints[0];
-            newHorizontalInput = BaseMoveOnSpline.HorizontalInputToLateralPlane(targetPoint, trackPointOfTarget);
-
-            // then, we want the verticalInput will slow down the vehicle
-            HazardMotion middleHazardMotion = hazardSettings.MiddleHazardMotion;
-            newVerticalInput = BaseMoveOnSpline.VerticalInputToWaitMiddleHazard(middleHazardMotion, hazardTrackPoint);
+            // currently discard
+            //// first, we want the horizontalInput will push the vehicle into the middle of the road
+            //targetPoint = Vector3.zero;
+            //TrackPoint trackPointOfTarget = MapController.TrackPoints[0];
+            //newHorizontalInput = BaseMoveOnSpline.HorizontalInputToLateralPlane(targetPoint, trackPointOfTarget);
+            //// then, we want the verticalInput will slow down the vehicle
+            //HazardMotion middleHazardMotion = hazardSettings.MiddleHazardMotion;
+            //newVerticalInput = BaseMoveOnSpline.VerticalInputToWaitMiddleHazard(middleHazardMotion, hazardTrackPoint);
         }
 
 
@@ -165,6 +165,7 @@ public class AIMotorMovement : MonoBehaviour, IMotorMovement
 
     public bool IsGrounded()
     {
+        //Debug.Log($"IsGrounded: {motorMovementBase.IsGrounded()}", this);
         return motorMovementBase.IsGrounded();
     }
 
