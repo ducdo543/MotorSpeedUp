@@ -14,7 +14,15 @@ public class HazardController : MonoBehaviour
 
         foreach (var hazardMotion in hazardMotions)
         {
-            hazardMotion.StartMotion(delay);
+            hazardMotion.Initialize(delay);
+        }
+    }
+
+    private void FixedUpdate()
+    {
+        foreach (var hazardMotion in hazardMotions)
+        {
+            hazardMotion.StartMotion();
         }
     }
 }

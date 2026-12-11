@@ -62,7 +62,7 @@ public class RaceInitializer : MonoBehaviour
         
 
         // create a physics scene
-        predictionSceneManager.Initialize(map, aiMotorGameplay, predictionAIMotorGameplay);
+        //predictionSceneManager.Initialize(map, aiMotorGameplay, predictionAIMotorGameplay);
 
 
         RegisterForMapGoalGate();

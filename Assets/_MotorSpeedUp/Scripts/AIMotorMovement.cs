@@ -105,11 +105,17 @@ public class AIMotorMovement : MonoBehaviour, IMotorMovement
         }
         else if (currentState == MoveState.SlowDownToDodge)
         {
-            // currently discard
-            //// first, we want the horizontalInput will push the vehicle into the middle of the road
-            //targetPoint = Vector3.zero;
-            //TrackPoint trackPointOfTarget = MapController.TrackPoints[0];
-            //newHorizontalInput = BaseMoveOnSpline.HorizontalInputToLateralPlane(targetPoint, trackPointOfTarget);
+            
+
+
+            // first, we want the horizontalInput will push the vehicle into the middle of the road
+            targetPoint = Vector3.zero;
+            TrackPoint trackPointOfTarget = MapController.TrackPoints[0];
+            newHorizontalInput = BaseMoveOnSpline.HorizontalInputToLateralPlane(targetPoint, trackPointOfTarget);
+
+            //Debug.LogWarning($"haven't had the algorithm to slow down to dodge");
+
+            // currently discard the below
             //// then, we want the verticalInput will slow down the vehicle
             //HazardMotion middleHazardMotion = hazardSettings.MiddleHazardMotion;
             //newVerticalInput = BaseMoveOnSpline.VerticalInputToWaitMiddleHazard(middleHazardMotion, hazardTrackPoint);
