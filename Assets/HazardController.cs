@@ -7,7 +7,7 @@ public class HazardController : MonoBehaviour
     private float delay = 0f;
     [SerializeField] private List<HazardMotion> hazardMotions = new List<HazardMotion>();
 
-    private void Start()
+    public void Initialize()
     {
         // random delay
         delay = Random.Range(0f, 2f);

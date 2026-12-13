@@ -778,9 +778,9 @@ Transform:
   - {fileID: 1944445211010750925}
   - {fileID: 8459881418776386157}
   - {fileID: 1476186709564751493}
+  - {fileID: 4969460737147205181}
   - {fileID: 4315974692040650800}
   - {fileID: 4218740543701272387}
-  - {fileID: 4969460737147205181}
   - {fileID: 202190836515144944}
   - {fileID: 5402079836480138901}
   - {fileID: 4114122561664470168}
@@ -1397,6 +1397,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   mapID: 4
+  hazardHolder: {fileID: 8402346371034603866}
   respawnPointHolder: {fileID: 721215908670477228}
   trackPoints:
   - index: 0

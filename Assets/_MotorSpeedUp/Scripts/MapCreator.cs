@@ -153,7 +153,7 @@ namespace Map
             }
 
             // add track points to mapController for debug
-            mapControllerForDebug.InitializeMap(mapID, trackPoints);
+            mapControllerForDebug.SetMap(mapID, trackPoints);
 
         }
 
@@ -163,7 +163,7 @@ namespace Map
 
             GameObject mapParent = new GameObject($"Map_{mapID.ToString("D2")}");
             MapController mapParentController = mapParent.AddComponent<MapController>();
-            mapParentController.InitializeMap(mapID, trackPoints);
+            mapParentController.SetMap(mapID, trackPoints);
             List<TrackPoint> mapParentTrackPoints = mapParentController.TrackPoints;
 
             // creating map parts gameObjects without spline mesh components
@@ -364,6 +364,7 @@ namespace Map
 
             Transform hazardsContainer = new GameObject("Hazards").transform;
             hazardsContainer.SetParent(mapParent.transform);
+            mapController.SetHazardContainer(hazardsContainer);
 
             HazardHolder hazardHolder = hazardsContainer.AddComponent<HazardHolder>();
 

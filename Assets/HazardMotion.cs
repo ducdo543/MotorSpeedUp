@@ -21,6 +21,9 @@ public class HazardMotion : MonoBehaviour
     private Quaternion startRotation;
     private Quaternion endRotation;
 
+    // testing
+    public Quaternion StartRotation => startRotation;
+
     private float currentTime = 0f;
 
     public void StartMotion()
@@ -41,6 +44,7 @@ public class HazardMotion : MonoBehaviour
         theHolder.localPosition = startPosition;
         theHolder.localRotation = startRotation;
     }
+
 
     #region Move
     private void Move()
@@ -145,6 +149,7 @@ public class HazardMotion : MonoBehaviour
         // we work with angle instead of quaternion to control the direction of rotation
         // cause slerp of quaternion guess the shortest path
         // but in this project, no need to
+
 
         float elapsedTime = currentTime - delay;
         float cycleTime = 0f;
@@ -300,8 +305,31 @@ public class HazardMotion : MonoBehaviour
 
     //        return predictedRotation;
     //    }
-}
 #endregion
+
+    public HazardFields GetFields()
+    {
+        return new HazardFields
+        {
+            delay = this.delay,
+            startPosition = this.startPosition,
+            endPosition = this.endPosition,
+            startRotation = this.startRotation,
+            endRotation = this.endRotation,
+        };
+    }    
+
+    public void SetFields(HazardFields fields)
+    {
+        delay = fields.delay;
+        startPosition = fields.startPosition;
+        endPosition = fields.endPosition;
+        startRotation = fields.startRotation;
+        endRotation = fields.endRotation;
+    }    
+}
+
+
 
 [Serializable]
 public struct HazardProperties
@@ -326,4 +354,14 @@ public enum LoopType
     None, // none can be means linearly move from start to end and stop
     Yoyo,
     Loop
+}
+
+// use this so that we can assign fields of hazards in RaceScene to hazards in PredictionScene
+public struct HazardFields
+{
+    public float delay;
+    public Vector3 startPosition;
+    public Vector3 endPosition;
+    public Quaternion startRotation;
+    public Quaternion endRotation;
 }

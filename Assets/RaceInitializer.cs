@@ -23,16 +23,24 @@ public class RaceInitializer : MonoBehaviour
     private GameObject aiMotorGameplay;
     private GameObject predictionAIMotorGameplay;
     private GameObject map;
+    private GameObject predictionMap;
 
     private void Awake()
     {
         map = SpawnMap();
+        // Initialize for mapController
+        MapController mapController = map.GetComponent<MapController>();
+        mapController.Initialize();
+        // create predictMap
+        predictionMap = Instantiate(map); // no need to call its children initialize()
 
         // spawn the main motor and biker
         motorGameplay = Instantiate(motorGameplayPrefab, transform);
         MotorType motorType = GameManager.Instance.DataManager.MotorSpeedUpData.MotorType;
         BikerType bikerType = GameManager.Instance.DataManager.MotorSpeedUpData.BikerType;
         motorBikerSpawner.SpawnMotorBiker(motorGameplay.transform, motorType, bikerType);
+        // set active false for motorGameplay for testing
+        motorGameplay.SetActive(false);
 
         // spawn the AI motor and biker, test with the same motor as the main motor first
         aiMotorGameplay = Instantiate(aiMotorGameplayPrefab, transform);
@@ -60,9 +68,9 @@ public class RaceInitializer : MonoBehaviour
         RegisterForMotorGameplay(motorController);
         RegisterForMotorGameplay(aiMotorController);
         
-
+        
         // create a physics scene
-        //predictionSceneManager.Initialize(map, aiMotorGameplay, predictionAIMotorGameplay);
+        predictionSceneManager.Initialize(map, predictionMap, aiMotorGameplay, predictionAIMotorGameplay);
 
 
         RegisterForMapGoalGate();

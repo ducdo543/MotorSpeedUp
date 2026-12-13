@@ -904,6 +904,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   mapID: 5
+  hazardHolder: {fileID: 8442227498216522547}
   respawnPointHolder: {fileID: 8929567079023631033}
   trackPoints:
   - index: 0

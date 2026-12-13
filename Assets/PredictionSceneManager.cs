@@ -12,8 +12,11 @@ public class PredictionSceneManager : MonoBehaviour
     private GameObject map;
     private GameObject aiMotorGameplay;
     private GameObject predictAIMotorGameplay;
+    private GameObject predictMap;
 
-    public void Initialize(GameObject map, GameObject aiMotorGameplay, GameObject predictAIMotorGameplay)
+    [SerializeField] private PredictionInforTransferer predictionInforTransferer;
+
+    public void Initialize(GameObject map, GameObject predictMap, GameObject aiMotorGameplay, GameObject predictAIMotorGameplay)
     {
         // create a new scene
         CreatePredictionScene();
@@ -21,11 +24,30 @@ public class PredictionSceneManager : MonoBehaviour
         this.map = map;
         this.aiMotorGameplay = aiMotorGameplay;
         this.predictAIMotorGameplay = predictAIMotorGameplay;
+        this.predictMap = predictMap;
+
 
         // move essential predict gameObjects to the prediction scene
         SceneManager.MoveGameObjectToScene(predictAIMotorGameplay, predictionScene);
+        SceneManager.MoveGameObjectToScene(predictMap, predictionScene);
 
-        StartSimulation();
+        // register this predictMap to the predictAIMotorGameplay
+        MotorController predictAIMotorController = predictAIMotorGameplay.GetComponent<MotorController>();
+        if (predictAIMotorController != null)
+        {
+            predictAIMotorController.Initialize(predictMap);
+        }
+        else
+        {
+            Debug.LogError("MotorController not found on predictAIMotorGameplay.");
+        }
+
+        // initialize fields for predict hazards
+        Transform realHazardContainer = map.GetComponent<MapController>().HazardHolder;
+        Transform predictHazardContainer = predictMap.GetComponent<MapController>().HazardHolder;
+
+        predictionInforTransferer.InitializePredictHazards(realHazardContainer, predictHazardContainer);
+
     }
 
     private void CreatePredictionScene()
@@ -36,27 +58,6 @@ public class PredictionSceneManager : MonoBehaviour
         );
 
         predictionPhysics = predictionScene.GetPhysicsScene();
-    }
-
-    public void StartSimulation()
-    {
-        // create a copy map and move it to the prediction scene
-        GameObject mapCopy = Instantiate(map);
-        SceneManager.MoveGameObjectToScene(mapCopy, predictionScene);
-
-        // register this mapCopy to the predictAIMotorGameplay
-        MotorController predictAIMotorController = predictAIMotorGameplay.GetComponent<MotorController>();
-        if (predictAIMotorController != null)
-        {
-            predictAIMotorController.Initialize(mapCopy);
-        }
-        else
-        {
-            Debug.LogError("MotorController not found on predictAIMotorGameplay.");
-        }
-
-        //// after simulation, we can destroy the mapCopy
-        //Destroy(mapCopy);
     }
 
     // testing simulation in the prediction scene
