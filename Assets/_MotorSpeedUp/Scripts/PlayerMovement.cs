@@ -97,6 +97,9 @@ public class PlayerMovement : MonoBehaviour, IVehicleMovementRaw
 
     public bool IsGrounded()
     {
+        PhysicsScene physicsScene = transform.gameObject.scene.GetPhysicsScene();
+        //remember to replace physics with physicsScene
+        Debug.Log($"be careful");
         bool isGrounded = Physics.BoxCast(transform.position + transform.up * 1f, halfExtents, -transform.up, transform.rotation, castDistance);
         // + (0,1,0) to ensure the center of the box is above the ground, so it can detect the ground properly. Now we just need to change the castDistance 
         return isGrounded;

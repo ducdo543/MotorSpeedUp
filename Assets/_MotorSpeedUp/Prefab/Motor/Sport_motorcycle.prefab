@@ -29918,6 +29918,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 8096809872336092992}
+  - {fileID: 3029800465069265631}
   - {fileID: 7395597657411669011}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -41774,7 +41775,7 @@ GameObject:
   m_Layer: 0
   m_Name: Cylinder
   m_TagString: Untagged
-  m_Icon: {fileID: 0}
+  m_Icon: {fileID: 7422848464349959988, guid: 0000000000000000d000000000000000, type: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
@@ -41786,13 +41787,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7305948332094331999}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: 0.7071068, w: 0.7071068}
-  m_LocalPosition: {x: -0.000024390243, y: 0.00013008108, z: 0.00194}
-  m_LocalScale: {x: 0.00048780485, y: 0.00048780485, z: 0.00048780485}
+  m_LocalRotation: {x: 0.5, y: 0.5, z: 0.5, w: 0.5}
+  m_LocalPosition: {x: -0.003, y: 0.385, z: 1.1514115}
+  m_LocalScale: {x: 0.0984, y: 0.0984, z: 0.0984}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 6558072308664610504}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 90}
+  m_Father: {fileID: 1908902001974800573}
+  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 90}
 --- !u!33 &1645827733486560507
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -41862,10 +41863,10 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.5000001
-  m_Height: 2
-  m_Direction: 1
-  m_Center: {x: 0.000000059604645, y: 0, z: -0.00000008940697}
+  m_Radius: 1
+  m_Height: 1
+  m_Direction: 2
+  m_Center: {x: 0, y: 0, z: -0.00000008940697}
 --- !u!1 &7309109888858484775
 GameObject:
   m_ObjectHideFlags: 0
@@ -49556,7 +49557,6 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 3029800465069265631}
   - {fileID: 8141764143812884807}
   - {fileID: 2430060054338897055}
   - {fileID: 2840217220388875035}

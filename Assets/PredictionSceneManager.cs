@@ -26,10 +26,15 @@ public class PredictionSceneManager : MonoBehaviour
         this.predictAIMotorGameplay = predictAIMotorGameplay;
         this.predictMap = predictMap;
 
+        //check whether rigidbody position is different from transform position
+        Rigidbody predictRigidbody = predictAIMotorGameplay.GetComponent<Rigidbody>();
+        Debug.Log($"transform position = {predictAIMotorGameplay.transform.position}| predictRigidbody position = {predictRigidbody.position}");
 
         // move essential predict gameObjects to the prediction scene
         SceneManager.MoveGameObjectToScene(predictAIMotorGameplay, predictionScene);
         SceneManager.MoveGameObjectToScene(predictMap, predictionScene);
+
+        Debug.Log($"transform position = {predictAIMotorGameplay.transform.position}| predictRigidbody position = {predictRigidbody.position}");
 
         // register this predictMap to the predictAIMotorGameplay
         MotorController predictAIMotorController = predictAIMotorGameplay.GetComponent<MotorController>();

@@ -76,7 +76,8 @@ public class BaseMoveOnSpline
         Vector3 groundPoint = new Vector3();
         bool raycastDetect = false;
 
-        if (Physics.Raycast(origin, Vector3.down, out RaycastHit hit, raycastDistance, groundLayer))
+        PhysicsScene physicsScene = transform.gameObject.scene.GetPhysicsScene();
+        if (physicsScene.Raycast(origin, Vector3.down, out RaycastHit hit, raycastDistance, groundLayer))
         {
             groundPoint = hit.point;
             raycastDetect = true;

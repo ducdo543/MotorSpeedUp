@@ -76,7 +76,8 @@ public class MotorMovementBase
     // check ground method
     public bool IsGrounded()
     {
-        int hitCount = Physics.BoxCastNonAlloc(
+        PhysicsScene physicsScene = transform.gameObject.scene.GetPhysicsScene();
+        int hitCount = physicsScene.BoxCast(
             transform.position + transform.up * 1f,
             halfExtents,
             -transform.up,
