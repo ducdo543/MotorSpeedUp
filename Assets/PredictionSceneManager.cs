@@ -28,7 +28,7 @@ public class PredictionSceneManager : MonoBehaviour
 
         //check whether rigidbody position is different from transform position
         Rigidbody predictRigidbody = predictAIMotorGameplay.GetComponent<Rigidbody>();
-        Debug.Log($"transform position = {predictAIMotorGameplay.transform.position}| predictRigidbody position = {predictRigidbody.position}");
+        Debug.Log($"transform position = {predictAIMotorGameplay.transform.position:R}| predictRigidbody position = {predictRigidbody.position:R}");
 
         // move essential predict gameObjects to the prediction scene
         SceneManager.MoveGameObjectToScene(predictAIMotorGameplay, predictionScene);
