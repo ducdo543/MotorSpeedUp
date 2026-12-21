@@ -18,19 +18,25 @@ public class PredictionInforTransferer : MonoBehaviour
                 continue;
             }
 
-            for (int j = 0; j < realHazardContainer.GetChild(i).childCount; j++)
+            if (realHazardContainer.GetChild(i).childCount > 0 &&
+                predictHazardContainer.GetChild(i).childCount > 0)
             {
-                realHazardMotion = realHazardContainer.GetChild(i).GetChild(j).GetComponent<HazardMotion>();
-                predictHazardMotion = predictHazardContainer.GetChild(i).GetChild(j).GetComponent<HazardMotion>();
-
-                if (realHazardMotion == null || predictHazardMotion == null)
-                {
-                    Debug.Log($"Couldn't find hazardMotion", predictHazardContainer.GetChild(i).GetChild(j));
-                    continue;
-                }
-
-                predictHazardMotion.SetFields(realHazardMotion.GetFields());
+                InitializePredictHazards(realHazardContainer.GetChild(i), predictHazardContainer.GetChild(i));
             }
+
+            //for (int j = 0; j < realHazardContainer.GetChild(i).childCount; j++)
+            //{
+            //    realHazardMotion = realHazardContainer.GetChild(i).GetChild(j).GetComponent<HazardMotion>();
+            //    predictHazardMotion = predictHazardContainer.GetChild(i).GetChild(j).GetComponent<HazardMotion>();
+
+            //    if (realHazardMotion == null || predictHazardMotion == null)
+            //    {
+            //        Debug.Log($"Couldn't find hazardMotion", predictHazardContainer.GetChild(i).GetChild(j));
+            //        continue;
+            //    }
+
+            //    predictHazardMotion.SetFields(realHazardMotion.GetFields());
+            //}
         }
     }    
 }

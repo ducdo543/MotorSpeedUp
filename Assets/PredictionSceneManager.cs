@@ -34,7 +34,7 @@ public class PredictionSceneManager : MonoBehaviour
         SceneManager.MoveGameObjectToScene(predictAIMotorGameplay, predictionScene);
         SceneManager.MoveGameObjectToScene(predictMap, predictionScene);
 
-        Debug.Log($"transform position = {predictAIMotorGameplay.transform.position}| predictRigidbody position = {predictRigidbody.position}");
+        Debug.Log($"transform position = {predictAIMotorGameplay.transform.position:R}| predictRigidbody position = {predictRigidbody.position:R}");
 
         // register this predictMap to the predictAIMotorGameplay
         MotorController predictAIMotorController = predictAIMotorGameplay.GetComponent<MotorController>();

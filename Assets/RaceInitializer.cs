@@ -74,6 +74,8 @@ public class RaceInitializer : MonoBehaviour
 
 
         RegisterForMapGoalGate();
+
+
     }
 
     private GameObject SpawnMap()

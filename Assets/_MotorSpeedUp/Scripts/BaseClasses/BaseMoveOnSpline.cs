@@ -257,6 +257,9 @@ public class BaseMoveOnSpline
         rb.AddForce(forceRight, ForceMode.Force);
 
         previousRotation = interpolatedRotation;
+
+        Debug.Log($"rb.velocity:R = {rb.velocity:R}");
+        Debug.Log($"transform position = {transform.position:R}| predictRigidbody position = {rb.position:R}");
     }
 
     private void WorkingWithAcceleration()
