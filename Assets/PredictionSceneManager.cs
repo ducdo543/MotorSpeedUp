@@ -16,15 +16,17 @@ public class PredictionSceneManager : MonoBehaviour
 
     [SerializeField] private PredictionInforTransferer predictionInforTransferer;
 
-    public void Initialize(GameObject map, GameObject predictMap, GameObject aiMotorGameplay, GameObject predictAIMotorGameplay)
+    public void Initialize(GameObject map, GameObject predictMap, GameObject aiMotorGameplay)
     {
         // create a new scene
         CreatePredictionScene();
 
         this.map = map;
         this.aiMotorGameplay = aiMotorGameplay;
-        this.predictAIMotorGameplay = predictAIMotorGameplay;
         this.predictMap = predictMap;
+
+        // create predictAIMotor
+        RecreatePredictAIMotor();
 
         //check whether rigidbody position is different from transform position
         Rigidbody predictRigidbody = predictAIMotorGameplay.GetComponent<Rigidbody>();
@@ -36,16 +38,6 @@ public class PredictionSceneManager : MonoBehaviour
 
         Debug.Log($"transform position = {predictAIMotorGameplay.transform.position:R}| predictRigidbody position = {predictRigidbody.position:R}");
 
-        // register this predictMap to the predictAIMotorGameplay
-        MotorController predictAIMotorController = predictAIMotorGameplay.GetComponent<MotorController>();
-        if (predictAIMotorController != null)
-        {
-            predictAIMotorController.Initialize(predictMap);
-        }
-        else
-        {
-            Debug.LogError("MotorController not found on predictAIMotorGameplay.");
-        }
 
         // initialize fields for predict hazards
         Transform realHazardContainer = map.GetComponent<MapController>().HazardHolder;
@@ -63,6 +55,29 @@ public class PredictionSceneManager : MonoBehaviour
         );
 
         predictionPhysics = predictionScene.GetPhysicsScene();
+    }
+
+    private void RecreatePredictAIMotor()
+    {
+        predictAIMotorGameplay = Instantiate(aiMotorGameplay);
+        //manually set active true for all children
+        foreach (Transform child in predictAIMotorGameplay.GetComponentsInChildren<Transform>(true))
+        {
+            if (child == transform) continue;
+
+            child.gameObject.SetActive(true);
+        }
+
+        // register the predictMap to the predictAIMotorGameplay
+        MotorController predictAIMotorController = predictAIMotorGameplay.GetComponent<MotorController>();
+        if (predictAIMotorController != null)
+        {
+            predictAIMotorController.Initialize(predictMap);
+        }
+        else
+        {
+            Debug.LogError("MotorController not found on predictAIMotorGameplay.");
+        }
     }
 
     // testing simulation in the prediction scene

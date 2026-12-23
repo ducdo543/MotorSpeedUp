@@ -48,15 +48,12 @@ public class RaceInitializer : MonoBehaviour
         BikerType aiBikerType = GameManager.Instance.DataManager.MotorSpeedUpData.BikerType;
         motorBikerSpawner.SpawnMotorBiker(aiMotorGameplay.transform, aiMotorType, aiBikerType);
 
-        // create a predictionAIMotorGameplay
-        // can't use this:
-        // predictionAIMotorGameplay = Instantiate(aiMotorGameplay); 
-        // cause motorBikerSpawner.SpawnMotorBiker hasn't done yet
 
-        predictionAIMotorGameplay = Instantiate(aiMotorGameplayPrefab); // making this a root so that we can move it to another scene later
-        MotorType predictionAIMotorType = GameManager.Instance.DataManager.MotorSpeedUpData.MotorType;
-        BikerType predictionAIBikerType = GameManager.Instance.DataManager.MotorSpeedUpData.BikerType;
-        motorBikerSpawner.SpawnMotorBiker(predictionAIMotorGameplay.transform, predictionAIMotorType, predictionAIBikerType);
+        // discard
+        //predictionAIMotorGameplay = Instantiate(aiMotorGameplayPrefab); // making this a root so that we can move it to another scene later
+        //MotorType predictionAIMotorType = GameManager.Instance.DataManager.MotorSpeedUpData.MotorType;
+        //BikerType predictionAIBikerType = GameManager.Instance.DataManager.MotorSpeedUpData.BikerType;
+        //motorBikerSpawner.SpawnMotorBiker(predictionAIMotorGameplay.transform, predictionAIMotorType, predictionAIBikerType);
 
 
         RegisterForCameraTarget();
@@ -64,13 +61,12 @@ public class RaceInitializer : MonoBehaviour
         // register for motor and ai motor
         MotorController motorController = motorGameplay.GetComponent<MotorController>();
         MotorController aiMotorController = aiMotorGameplay.GetComponent<MotorController>();
-        MotorController predictionAIMotorController = predictionAIMotorGameplay.GetComponent<MotorController>();
         RegisterForMotorGameplay(motorController);
         RegisterForMotorGameplay(aiMotorController);
         
         
         // create a physics scene
-        predictionSceneManager.Initialize(map, predictionMap, aiMotorGameplay, predictionAIMotorGameplay);
+        predictionSceneManager.Initialize(map, predictionMap, aiMotorGameplay);
 
 
         RegisterForMapGoalGate();
