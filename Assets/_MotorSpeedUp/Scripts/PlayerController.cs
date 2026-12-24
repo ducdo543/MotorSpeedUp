@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+// TODO: need to change this class to have the logic and structure just like MotorController
 public class PlayerController : MonoBehaviour
 {
     private PlayerMovement playerMovement;
@@ -20,15 +21,17 @@ public class PlayerController : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        playerMovement.CalculateInterpolatedPosition();
-        playerMovement.WorkingWithInput();
-        playerMovement.GetRotation();
-        playerMovement.RotatePlayer();
+
     }
 
 
     private void FixedUpdate()
     {
+        playerMovement.CalculateInterpolatedPosition();
+        playerMovement.WorkingWithInput();
+        playerMovement.GetRotation();
+        playerMovement.RotatePlayer();
+
         playerMovement.Move();
     }
 }

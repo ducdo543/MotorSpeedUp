@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
+[DefaultExecutionOrder(1000)]
 public class PredictionSceneManager : MonoBehaviour
 {
 
@@ -60,13 +61,15 @@ public class PredictionSceneManager : MonoBehaviour
     private void RecreatePredictAIMotor()
     {
         predictAIMotorGameplay = Instantiate(aiMotorGameplay);
-        //manually set active true for all children
-        foreach (Transform child in predictAIMotorGameplay.GetComponentsInChildren<Transform>(true))
+        //manually set active true for biker
+        BikerInformation bikerInformation = predictAIMotorGameplay.GetComponentInChildren<BikerInformation>(true);
+        if (bikerInformation == null )
         {
-            if (child == transform) continue;
-
-            child.gameObject.SetActive(true);
+            Debug.LogWarning($"Couldn't find bikerInformation");
+            return;
         }
+        GameObject biker = bikerInformation.gameObject;
+        biker.SetActive(true);
 
         // register the predictMap to the predictAIMotorGameplay
         MotorController predictAIMotorController = predictAIMotorGameplay.GetComponent<MotorController>();
