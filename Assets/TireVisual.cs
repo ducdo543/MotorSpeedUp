@@ -7,8 +7,6 @@ public class TireVisual : MonoBehaviour
     [SerializeField] private WheelCollider[] wheelColliders;
     [SerializeField] private TireSpinner tireSpinner;
 
-    // debug
-    public WheelCollider[] WheelColliders => wheelColliders;
 
     private void Start()
     {

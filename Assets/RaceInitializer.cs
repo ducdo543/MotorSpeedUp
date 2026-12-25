@@ -1,7 +1,8 @@
+using MotorSpeedUp.Data;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using MotorSpeedUp.Data;
+using UnityEngine.SceneManagement;
 
 public class RaceInitializer : MonoBehaviour
 {
@@ -16,14 +17,15 @@ public class RaceInitializer : MonoBehaviour
 
     [Header("Other SerializeFields")]
     [SerializeField] private MotorBikerSpawner motorBikerSpawner;
+    public MotorBikerSpawner MotorBikerSpawner => motorBikerSpawner;
 
     [SerializeField] private PredictionSceneManager predictionSceneManager;
 
     private GameObject motorGameplay;
     private GameObject aiMotorGameplay;
-    private GameObject predictionAIMotorGameplay;
+
     private GameObject map;
-    private GameObject predictionMap;
+
 
     private void Awake()
     {
@@ -31,15 +33,13 @@ public class RaceInitializer : MonoBehaviour
         // Initialize for mapController
         MapController mapController = map.GetComponent<MapController>();
         mapController.Initialize();
-        // create predictMap
-        predictionMap = Instantiate(map); // no need to call its children initialize()
 
         // spawn the main motor and biker
         motorGameplay = Instantiate(motorGameplayPrefab, transform);
         MotorType motorType = GameManager.Instance.DataManager.MotorSpeedUpData.MotorType;
         BikerType bikerType = GameManager.Instance.DataManager.MotorSpeedUpData.BikerType;
         motorBikerSpawner.SpawnMotorBiker(motorGameplay.transform, motorType, bikerType);
-        // set active false for motorGameplay for testing
+        // set active false for motorGameplay for testing aiMotor and predictAIMotor
         motorGameplay.SetActive(false);
 
         // spawn the AI motor and biker, test with the same motor as the main motor first
@@ -49,24 +49,19 @@ public class RaceInitializer : MonoBehaviour
         motorBikerSpawner.SpawnMotorBiker(aiMotorGameplay.transform, aiMotorType, aiBikerType);
 
 
-        // discard
-        //predictionAIMotorGameplay = Instantiate(aiMotorGameplayPrefab); // making this a root so that we can move it to another scene later
-        //MotorType predictionAIMotorType = GameManager.Instance.DataManager.MotorSpeedUpData.MotorType;
-        //BikerType predictionAIBikerType = GameManager.Instance.DataManager.MotorSpeedUpData.BikerType;
-        //motorBikerSpawner.SpawnMotorBiker(predictionAIMotorGameplay.transform, predictionAIMotorType, predictionAIBikerType);
-
-
         RegisterForCameraTarget();
 
         // register for motor and ai motor
         MotorController motorController = motorGameplay.GetComponent<MotorController>();
         MotorController aiMotorController = aiMotorGameplay.GetComponent<MotorController>();
+        
         RegisterForMotorGameplay(motorController);
         RegisterForMotorGameplay(aiMotorController);
         
-        
+
+
         // create a physics scene
-        predictionSceneManager.Initialize(map, predictionMap, aiMotorGameplay);
+        predictionSceneManager.Initialize(map, aiMotorGameplay, aiMotorGameplayPrefab, this);
 
 
         RegisterForMapGoalGate();
@@ -119,7 +114,7 @@ public class RaceInitializer : MonoBehaviour
         }
     }    
 
-    private void RegisterForMotorGameplay(MotorController targetMotorController)
+    public void RegisterForMotorGameplay(MotorController targetMotorController)
     {
         
         if (targetMotorController != null)

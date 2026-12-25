@@ -19,6 +19,7 @@ public class MotorController : MonoBehaviour
     //private Coroutine motorRoutine;
 
     //private bool dead = false;
+    
     public void Initialize(GameObject map)
     {
         rb = GetComponent<Rigidbody>();
@@ -146,4 +147,5 @@ public class MotorController : MonoBehaviour
         targetMotorMovement.Initialize(map.GetComponent<MapController>(), rb, wheelColliders);
         vehicleRevive.InitializeMap(map.transform);
     }    
+
 }

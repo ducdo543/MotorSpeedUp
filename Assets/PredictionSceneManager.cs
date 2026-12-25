@@ -1,3 +1,4 @@
+using MotorSpeedUp.Data;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -19,27 +20,46 @@ public class PredictionSceneManager : MonoBehaviour
 
     [SerializeField] private PredictionInforTransferer predictionInforTransferer;
 
+    private RaceInitializer raceInitializer;
     // spawn time to recreate predictAIMotorGameplay
     private float spawnTime = 2f;
     private float recreateTime = 0f;
 
-    public void Initialize(GameObject map, GameObject predictMap, GameObject aiMotorGameplay)
+    public void Initialize(GameObject map, GameObject aiMotorGameplay, GameObject aiMotorGameplayPrefab, RaceInitializer raceInitializer)
     {
         // create a new scene
         CreatePredictionScene();
 
         this.map = map;
         this.aiMotorGameplay = aiMotorGameplay;
-        this.predictMap = predictMap;
 
-        // create predictAIMotor
-        RecreatePredictAIMotor();
-        rbAIMotor = aiMotorGameplay.GetComponent<Rigidbody>();
-        rbPredictAIMotor = predictAIMotorGameplay.GetComponent<Rigidbody>();
-        TransferTransformValues(aiMotorGameplay.transform, predictAIMotorGameplay.transform);
-        TransferRigidbodyValues(rbAIMotor, rbPredictAIMotor);
+        this.raceInitializer = raceInitializer;
 
-        // initialize fields for predict hazards
+        // Create predictMap
+        predictMap = Instantiate(map); // no need Initialize mapController to call its children initialize(), we need the current hazard (in current map) delay
+
+
+
+        // Create predictAIMotor
+        predictAIMotorGameplay = Instantiate(aiMotorGameplayPrefab); // making predictAIMotorGameplay a root so that we can move it to another scene later
+        MotorType predictionAIMotorType = GameManager.Instance.DataManager.MotorSpeedUpData.MotorType;
+        BikerType predictionAIBikerType = GameManager.Instance.DataManager.MotorSpeedUpData.BikerType;
+
+        // move essential predict gameObjects to the prediction scene
+        SceneManager.MoveGameObjectToScene(predictMap, predictionScene);
+        SceneManager.MoveGameObjectToScene(predictAIMotorGameplay, predictionScene);
+
+        // WARNING: only after moving predictAIMotorGameplay to the new scene can we spawn its children
+        // cause moving object with too many children (or colliders) can cause fetching data asynchronously
+        raceInitializer.MotorBikerSpawner.SpawnMotorBiker(predictAIMotorGameplay.transform, predictionAIMotorType, predictionAIBikerType);
+
+        // register the predictMap to the predictAIMotorGameplay
+        MotorController predictAIMotorController = predictAIMotorGameplay.GetComponent<MotorController>();
+        raceInitializer.RegisterForMotorGameplay(predictAIMotorController);
+
+
+
+        // Initialize fields for predict hazards
         Transform realHazardContainer = map.GetComponent<MapController>().HazardHolder;
         Transform predictHazardContainer = predictMap.GetComponent<MapController>().HazardHolder;
 
@@ -57,47 +77,48 @@ public class PredictionSceneManager : MonoBehaviour
         predictionPhysics = predictionScene.GetPhysicsScene();
     }
 
-    private void RecreatePredictAIMotor()
-    {
-        Debug.Log($"Recreate PredictAIMotor");
+    // discard
+    //private void RecreatePredictAIMotor()
+    //{
+    //    Debug.Log($"Recreate PredictAIMotor");
 
-        if (predictAIMotorGameplay != null)
-        {
-            Destroy(predictAIMotorGameplay);
-        }
+    //    if (predictAIMotorGameplay != null)
+    //    {
+    //        Destroy(predictAIMotorGameplay);
+    //    }
 
-        predictAIMotorGameplay = Instantiate(aiMotorGameplay);
-        //manually set active true for biker
-        BikerInformation bikerInformation = predictAIMotorGameplay.GetComponentInChildren<BikerInformation>(true);
-        if (bikerInformation == null )
-        {
-            Debug.LogWarning($"Couldn't find bikerInformation");
-            return;
-        }
-        GameObject biker = bikerInformation.gameObject;
-        biker.SetActive(true);
+    //    predictAIMotorGameplay = Instantiate(aiMotorGameplay);
+    //    //manually set active true for biker
+    //    BikerInformation bikerInformation = predictAIMotorGameplay.GetComponentInChildren<BikerInformation>(true);
+    //    if (bikerInformation == null )
+    //    {
+    //        Debug.LogWarning($"Couldn't find bikerInformation");
+    //        return;
+    //    }
+    //    GameObject biker = bikerInformation.gameObject;
+    //    biker.SetActive(true);
 
-        // register the predictMap to the predictAIMotorGameplay
-        MotorController predictAIMotorController = predictAIMotorGameplay.GetComponent<MotorController>();
-        if (predictAIMotorController != null)
-        {
-            predictAIMotorController.Initialize(predictMap);
-        }
-        else
-        {
-            Debug.LogError("MotorController not found on predictAIMotorGameplay.");
-        }
+    //    // register the predictMap to the predictAIMotorGameplay
+    //    MotorController predictAIMotorController = predictAIMotorGameplay.GetComponent<MotorController>();
+    //    if (predictAIMotorController != null)
+    //    {
+    //        predictAIMotorController.Initialize(predictMap);
+    //    }
+    //    else
+    //    {
+    //        Debug.LogError("MotorController not found on predictAIMotorGameplay.");
+    //    }
 
-        //check whether rigidbody position is different from transform position
-        Rigidbody predictRigidbody = predictAIMotorGameplay.GetComponent<Rigidbody>();
-        Debug.Log($"transform position = {predictAIMotorGameplay.transform.position:R}| predictRigidbody position = {predictRigidbody.position:R}");
+    //    //check whether rigidbody position is different from transform position
+    //    Rigidbody predictRigidbody = predictAIMotorGameplay.GetComponent<Rigidbody>();
+    //    Debug.Log($"transform position = {predictAIMotorGameplay.transform.position:R}| predictRigidbody position = {predictRigidbody.position:R}");
 
-        // move essential predict gameObjects to the prediction scene
-        SceneManager.MoveGameObjectToScene(predictAIMotorGameplay, predictionScene);
-        SceneManager.MoveGameObjectToScene(predictMap, predictionScene);
+    //    // move essential predict gameObjects to the prediction scene
+    //    SceneManager.MoveGameObjectToScene(predictAIMotorGameplay, predictionScene);
+    //    SceneManager.MoveGameObjectToScene(predictMap, predictionScene);
 
-        Debug.Log($"transform position = {predictAIMotorGameplay.transform.position:R}| predictRigidbody position = {predictRigidbody.position:R}");
-    }
+    //    Debug.Log($"transform position = {predictAIMotorGameplay.transform.position:R}| predictRigidbody position = {predictRigidbody.position:R}");
+    //}
 
     // testing simulation in the prediction scene
     private void FixedUpdate()
