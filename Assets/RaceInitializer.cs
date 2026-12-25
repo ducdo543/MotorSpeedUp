@@ -74,6 +74,18 @@ public class RaceInitializer : MonoBehaviour
 
     }
 
+    private void FixedUpdate()
+    {
+      //  predictionSceneManager.TryTransferValues();
+
+
+        MotorController motorController = motorGameplay.GetComponent<MotorController>();
+        MotorController aiMotorController = aiMotorGameplay.GetComponent<MotorController>();
+
+        motorController.CustomFixedUpdate();
+        aiMotorController.CustomFixedUpdate();
+    }
+
     private GameObject SpawnMap()
     {
         // note that GameManager need to be initialized first before getting the current level

@@ -16,7 +16,7 @@ public class MotorController : MonoBehaviour
     private bool isStopping = false;
     private Rigidbody rb;
     private WheelCollider[] wheelColliders;
-    private Coroutine motorRoutine;
+    //private Coroutine motorRoutine;
 
     //private bool dead = false;
     public void Initialize(GameObject map)
@@ -100,7 +100,7 @@ public class MotorController : MonoBehaviour
         isStopping = true;
     }    
 
-    private void FixedUpdate()
+    public void CustomFixedUpdate()
     {
         //// check revive just after rotating everything
         //// every physics and position update is in FixedUpdate, so we should call Revive() here

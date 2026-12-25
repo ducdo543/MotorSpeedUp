@@ -95,7 +95,7 @@ public class BaseMoveOnSpline
 
         // becareful, if the vehicle suddently jump to another trackPoint (like when it revive),
         // this logic can't be true anymore cause it supposes that the vehicle moves gradually
-        // we will have to set the trackPointBehind again by a method
+        // we will have to set the trackPointBehind again by another method manually
         Vector3 directionFromTrackPointToPlayer = groundPoint - trackPointBehind.position;
         if (Vector3.Dot(trackPointBehind.rotation * Vector3.forward, directionFromTrackPointToPlayer) < 0)
         {
@@ -258,7 +258,7 @@ public class BaseMoveOnSpline
 
         previousRotation = interpolatedRotation;
 
-        Debug.Log($"rb.velocity:R = {rb.velocity:R}");
+        Debug.Log($"rb.velocity:R = {rb.velocity:R}", transform);
         Debug.Log($"transform position = {transform.position:R}| predictRigidbody position = {rb.position:R}");
     }
 
